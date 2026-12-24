@@ -1,0 +1,25 @@
+{
+  "id": "./",
+  "name": "Beskriv kändisen",
+  "short_name": "Beskriv kändisen",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f5",
+  "theme_color": "#f4f5f5",
+  "lang": "sv",
+  "icons": [
+    {
+      "src": "./icon-192-v18.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512-v18.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

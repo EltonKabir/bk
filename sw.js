@@ -1,0 +1,34 @@
+const CACHE_PREFIX = 'bk-gds-pwa-' + encodeURIComponent(new URL(self.registration.scope).pathname) + '-';
+const CACHE = CACHE_PREFIX + '28';
+const ASSETS = ['./index.html', './green-core.js?v=28', './manifest.webmanifest?v=28', './icon-192-v18.png', './icon-512-v18.png', './apple-touch-icon-v18.png', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  const url = new URL(request.url);
+  if (url.searchParams.has('mao-update-check')) {
+    event.respondWith(fetch(request,{cache:'no-store'}));
+    return;
+  }
+  if (request.mode === 'navigate') {
+    event.respondWith((async()=>{
+      try {
+        const response=await fetch(request,{cache:'no-store'});
+        if(!response.ok)throw new Error('Navigation unavailable');
+        const cache=await caches.open(CACHE);
+        await cache.put('./index.html',response.clone()).catch(()=>{});
+        return response;
+      } catch(_) {
+        const cache = await caches.open(CACHE);
+        return (await cache.match('./index.html')) || Response.error();
+      }
+    })());
+    return;
+  }
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(request)).then(cached => cached || fetch(request)));
+});
