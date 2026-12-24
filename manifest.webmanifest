@@ -10,13 +10,13 @@
   "lang": "sv",
   "icons": [
     {
-      "src": "./icon-192-v18.png",
+      "src": "./bk-icon-192-v29.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512-v18.png",
+      "src": "./bk-icon-512-v29.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
