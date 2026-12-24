@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="29"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Inställningar – Beskriv kändisen</title><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=29"></script>
+<meta charset="utf-8"><meta name="mao-version" content="30"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=30"></script>
 <script id="mao-appearance">
 (function () {
   const key = 'mao_gds_appearance';
@@ -31,7 +31,7 @@
 </script>
 
 
-<link rel="manifest" href="./manifest.webmanifest?v=29">
+<link rel="manifest" href="./manifest.webmanifest?v=30">
 <link rel="apple-touch-icon" sizes="180x180" href="./bk-apple-touch-v29.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./bk-favicon-v29.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -674,7 +674,7 @@ function setText(el,value){const text=String(value);if(el.textContent!==text)el.
  for(let i=names.length;i<rows.length;i++)rows[i].remove();
 }
 function renderCustomCelebrities(){$('clearCustomCelebrities').classList.toggle('hidden-screen',customPeople.length===0);setText($('toggleCustomCelebrities'),'Tillagda ord ('+customPeople.length+')');renderNameChips($('customCelebrities'),customPeople,i=>{customPeople.splice(i,1);saveCustomPeople();inlineFeedback('celebrityFeedback');renderCustomCelebrities()},'Inga egna namn tillagda ännu.')}function toast(msg){setText($('toast'),msg);$('appNotice').classList.remove('hidden-screen')}
-function show(id){document.body.dataset.screen=id;$('resetAll').classList.toggle('hidden-screen',id!=='setup');$('staticBrand').classList.toggle('hidden-screen',id==='setup');['setup','game','result'].forEach(x=>$(x).classList.toggle('hidden-screen',x!==id));document.title=({setup:'Inställningar',game:'Pågående spel',result:'Slutresultat'})[id]+' – Beskriv kändisen';window.scrollTo(0,0);if(id==='setup')focusControl('setupHeading');if(id==='result')focusControl('resultHeading')}
+function show(id){document.body.dataset.screen=id;$('resetAll').classList.toggle('hidden-screen',id!=='setup');$('staticBrand').classList.toggle('hidden-screen',id==='setup');['setup','game','result'].forEach(x=>$(x).classList.toggle('hidden-screen',x!==id));document.title='Beskriv kändisen';window.scrollTo(0,0);if(id==='setup')focusControl('setupHeading');if(id==='result')focusControl('resultHeading')}
 function addPlayer(){let n=capitalizeName($('playerName').value);if(!n){setFieldError('playerName','Ange ett spelarnamn.');focusControl('playerName');return}if(players.some(p=>p.toLowerCase()===n.toLowerCase())){setFieldError('playerName','Namnet finns redan.');focusControl('playerName');return}setFieldError('playerName');players.push(n);$('playerName').value='';inlineFeedback('playerFeedback');renderPlayers();announce(n+' har lagts till.','formStatus')}
 function renderPlayers(){$('clearPlayers').classList.toggle('hidden-screen',players.length===0);renderNameChips($('players'),players,i=>{players.splice(i,1);inlineFeedback('playerFeedback');renderPlayers()})}
 const randomBuffer=new Uint32Array(1);function secureRandom(){if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(randomBuffer);return randomBuffer[0]/4294967296}return Math.random()}
