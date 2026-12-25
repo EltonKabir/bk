@@ -36,22 +36,36 @@ const report=s=>status.textContent=s;
 function home(){closeSocket();sessionGeneration++;state=null;syncWake();shown=-1;screen.innerHTML='<h2>Hur vill ni spela?</h2>'+btn('En telefon','single','secondary')+btn('Skapa spel med flera telefoner','setup','brand')+btn('Anslut med spelkod','joinForm','secondary')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'}
 function setup(){screen.innerHTML='<h2>Skapa session</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[240,'4 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[2,'2 rundor'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel'],['hard','Utmanande']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'</div>'+btn('Skapa spelkod','create','brand')+btn('Tillbaka','home','secondary');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
 function joinForm(code=''){screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></label>'+btn('Anslut','join','brand')+btn('Tillbaka','home','secondary');$('code').value=/^\d{6}$/.test(code)?code:''}
+const isGone=p=>p?.removed===true;
+const isOnline=p=>p?.connected!==false&&!isGone(p);
+function presenceLabel(p){return '<span class="presence '+(isOnline(p)?'connected':isGone(p)?'left':'offline')+'">'+(isOnline(p)?'Ansluten':isGone(p)?'Lämnat':'Frånkopplad')+'</span>'}
+function presenceList(s,collapsible=true){
+ const rows=s.players.map(p=>'<div class="presence-row"><div class="presence-name"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+'</div>'+presenceLabel(p)+(s.host&&p.id!==s.you&&!isGone(p)?btn('Ta bort','remove','secondary small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('');
+ const count=s.players.filter(isOnline).length,total=s.players.filter(p=>!isGone(p)).length;
+ return collapsible?'<details id="presence"><summary>Spelare · '+count+'/'+total+' anslutna</summary><div class="presence-list">'+rows+'</div></details>':'<div class="presence-list">'+rows+'</div>';
+}
 function player(id){return state.players.find(x=>x.id===id)}
 function sideName(id){return state.settings.mode==='team'?'Lag '+(Number(id)+1):player(id)?.name||''}
-function leaderboard(){return '<div class="score"><h3>Poängställning</h3>'+Object.entries(state.scores).sort((a,b)=>b[1]-a[1]).map(([id,points])=>'<div class="row"><span>'+esc(sideName(id))+'</span><strong>'+points+' p</strong></div>').join('')+'</div>'}
+function leaderboard(){return '<div class="score"><h3>Poängställning</h3>'+Object.entries(state.scores).sort((a,b)=>state.settings.mode==='individual'?(Number(isGone(player(a[0])))-Number(isGone(player(b[0])))||b[1]-a[1]):b[1]-a[1]).map(([id,points])=>'<div class="row"><span>'+esc(sideName(id))+(state.settings.mode==='individual'&&isGone(player(id))?' <span class="muted">(lämnat)</span>':'')+'</span><strong>'+points+' p</strong></div>').join('')+'</div>'}
 function currentTime(){if(state?.deadline!==null&&state?.deadline!==undefined)return Math.max(0,state.deadline-(Date.now()+offset));return state?.remaining||0}
 function clock(){const t=$('timer');if(!t||!state)return;const ms=currentTime(),sec=Math.ceil(ms/1000);let value=state.settings.seconds===0?'∞':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(t.textContent!==value)t.textContent=value}
 function render(){
  if(!state)return;
- if(shown===state.version){clock();return}shown=state.version;
+ const signature=JSON.stringify({...state,version:0,serverNow:0});if(shown===signature){clock();return}shown=signature;const wasOpen=$('presence')?.open;
  const s=state,active=player(s.active),mine=s.role==='explainer',isTeam=s.settings.mode==='team';
  let html='';
  if(s.phase==='lobby'){
-  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Dela spelkod','share','secondary')+'<div class="stack">'+s.players.map(p=>'<div class="row"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" style="max-width:135px">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'<span class="muted">'+(p.id===s.you?'Ansluten':'✓')+'</span>')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',s.players.length<2?'disabled':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+btn('Lämna på den här telefonen','leave','secondary');
+  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Dela spelkod','share','secondary')+'<div class="stack">'+s.players.filter(p=>!isGone(p)).map(p=>'<div class="presence-row"><div class="presence-name"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" style="max-width:95px">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','secondary small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',s.players.filter(p=>!isGone(p)).length<2||s.players.some(p=>!isGone(p)&&!isOnline(p))?'disabled':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+btn('Lämna på den här telefonen','leave','secondary');
  }else if(s.phase==='finished'){
   html='<h2>Slutresultat</h2>'+leaderboard()+'<h3>Spelarstatistik</h3>'+s.players.map(p=>'<div class="row"><span>'+esc(p.name)+'</span><span>'+p.correct+' rätt · '+p.passes+' pass</span></div>').join('')+btn('Till startsidan','leave','brand');
  }else{
   html='<div class="row"><span class="muted">Runda '+s.round+(s.settings.rounds?' av '+s.settings.rounds:'')+'</span><span class="muted">'+(isTeam?esc(sideName(active?.team)):'')+'</span></div><h2 style="margin:0">'+esc(active?.name||'')+' '+(mine?'(du)':'')+' förklarar</h2><div id="timer" class="timer" aria-label="Tid kvar"></div>';
+  if(active&&!isOnline(active)){
+   html+='<div class="connection-note" role="status"><strong>'+esc(active.name)+' är frånkopplad</strong><span>Väntar på återanslutning.</span></div>';
+   if(s.host)html+=btn('Hoppa över spelarens tur','skipTurn','secondary','data-target="'+active.id+'"');
+  }else if(s.phase==='paused'&&s.pauseReason==='connection'){
+   html+='<div class="connection-note" role="status"><strong>Förklararen är tillbaka</strong><span>Förklararen trycker på Fortsätt när alla är redo.</span></div>';
+  }
   if(s.phase==='ready'){html+=mine?btn('Starta tiden','startTimer','brand'):'<div class="answer">Väntar på att '+esc(active.name)+' startar.</div>'}
   else if(['play','paused','last','exhausted'].includes(s.phase)){
    if(mine){
@@ -64,20 +78,26 @@ function render(){
     const msg=s.phase==='paused'?'Pausad':s.phase==='last'?'Tiden är slut':s.buzz===s.you?'Din tur att svara!':s.buzz?player(s.buzz)?.name+' svarar':s.canBuzz?'Tryck när du vet svaret.':'Vänta på nästa kändis.';
     html+=btn(s.buzz===s.you?'DIN TUR':'SVARA','buzz','brand buzz',s.canBuzz?'':'disabled')+'<p class="muted" style="text-align:center">'+esc(msg)+'</p>'
    }
-  }else if(s.phase==='steal'){html+='<h3>Tjuvbrickor</h3>'+(mine?'<p>Välj vem du vill stjäla en poäng från.</p>'+Object.entries(s.scores).filter(([id,v])=>id!==String(isTeam?active.team:active.id)&&v>0).map(([id,v])=>btn(sideName(id)+' · '+v+' p','steal','secondary','data-target="'+esc(id)+'"')).join(''):'<p>'+esc(active.name)+' väljer vem som får lämna ifrån sig poäng.</p>')}
+  }else if(s.phase==='steal'){html+='<h3>Tjuvbrickor</h3>'+(mine?'<p>Välj vem du vill stjäla en poäng från.</p>'+Object.entries(s.scores).filter(([id,v])=>(s.stealTargets?s.stealTargets.includes(id):id!==String(isTeam?active.team:active.id)&&v>0)).map(([id,v])=>btn(sideName(id)+' · '+v+' p','steal','secondary','data-target="'+esc(id)+'"')).join(''):'<p>'+esc(active.name)+' väljer vem som får lämna ifrån sig poäng.</p>')}
   else if(s.phase==='summary'){html+='<h3>Omgången är slut</h3>'+(mine?btn('Nästa spelare','nextTurn','brand'):'<p>Väntar på nästa förklarare.</p>')}
-  html+=leaderboard();if(s.host)html+=btn('Avsluta spelet','finish','danger');
+  html+=leaderboard()+presenceList(s);if(!s.host)html+=btn('Lämna spelet','leave','secondary');if(s.host)html+=btn('Avsluta spelet','finish','danger')+btn('Lämna spelet','leave','secondary');
  }
- screen.innerHTML=html;clock();
+ screen.innerHTML=html;if(wasOpen&&$('presence'))$('presence').open=true;clock();
+}
+function clearSession(message=''){
+ try{localStorage.removeItem(storage)}catch{}token=null;home();report(message);
 }
 async function request(msg){
  const start=Date.now(),generation=sessionGeneration;
- const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg),cache:'no-store'});
- const out=await r.json();if(!r.ok||out.error)throw Error(out.error||'Anslutningen misslyckades.');
+ const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),9000);
+ let r;
+ try{r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(msg),cache:'no-store',signal:abort.signal})}
+ finally{clearTimeout(timeout)}
+ const out=await r.json();if(!r.ok||out.error){const message=out.error||'Anslutningen misslyckades.';if(msg.token&&['Du har tagits bort från spelet.','Spelsessionen finns inte längre.'].includes(message)&&generation===sessionGeneration){clearSession(message);throw Error(message)}throw Error(message)}
  if(generation!==sessionGeneration)return out;
  const next=out.state;
  if(out.token)token=out.token;
- if(!state||next.code!==state.code||next.version>=state.version){offset=next.serverNow-(start+Date.now())/2;state=next;render();connectLive();syncWake()}
+ if(!state||next.code!==state.code||next.version>=state.version){const promoted=state&&state.code===next.code&&!state.host&&next.host;offset=next.serverNow-(start+Date.now())/2;state=next;render();if(promoted)report('Du har tagit över som spelledare.');connectLive();syncWake()}
  if(token)try{localStorage.setItem(storage,JSON.stringify({code:next.code,token}))}catch{}
  return out;
 }
@@ -93,15 +113,20 @@ async function action(type,target){
   }
   if(type==='retry'){const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token)await request({type:'sync',...saved});return}
   if(type==='single'){location.href='../';return}
-  if(type==='leave'){if(state?.phase!=='finished'&&!confirm('Lämna spelet på den här telefonen?'))return;localStorage.removeItem(storage);token=null;home();return}
+  if(type==='leave'){
+   if(state?.phase!=='finished'){if(!confirm('Lämna spelet permanent? Dina tidigare poäng finns kvar.'))return;await request({type:'leave',code:state.code,token})}
+   clearSession();return
+  }
   if(type==='create'||type==='join'){
    const name=$('name').value;
    if(type==='create'){await request({type,name,settings:{mode:$('mode').value,teams:Number($('teams').value),seconds:Number($('seconds').value),rounds:Number($('rounds').value),passes:Number($('passes').value),difficulty:$('difficulty').value,thieves:$('thieves').value==='on'}})}
    else {await request({type,name,code:$('code').value.trim()})}return;
   }
+  if(type==='remove'&&!confirm('Ta bort '+(player(target)?.name||'spelaren')+' från spelet? Tidigare poäng finns kvar.'))return;
+  if(type==='skipTurn'&&!confirm('Hoppa över den frånkopplade spelarens tur?'))return;
   if(type==='finish'&&!confirm('Avsluta hela spelet?'))return;
   if(type==='buzz'){screen.querySelector('[data-action=buzz]').disabled=true}
-  await request({type,code:state.code,token,cardId:state.card?.id,player:type==='lastAward'?target:undefined,side:type==='steal'?target:undefined});
+  await request({type,code:state.code,token,cardId:state.card?.id,player:['lastAward','remove','skipTurn'].includes(type)?target:undefined,side:type==='steal'?target:undefined});
  }catch(e){report(e.message);shown=-1;if(state)render()}finally{busy=false;if(signalPending)requestSignal()}
 }
 screen.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled)action(b.dataset.action,b.dataset.target)});
@@ -110,10 +135,11 @@ async function sync(force=false){
  if(!state||!token||state.phase==='finished')return;
  if(busy||polling){if(force)signalPending=true;return;}
  const t=Date.now();if(!force&&!signalPending&&t-lastPoll<(socketReady?2500:500)&&!(state.deadline&&currentTime()<=0))return;
- signalPending=false;lastPoll=t;polling=true;try{await request({type:'sync',code:state.code,token});if(!online){report('Ansluten igen.');online=true}}catch(e){online=false;report('Anslutningen avbröts. Försöker återansluta…')}finally{polling=false;if(signalPending)requestSignal()}
+ signalPending=false;lastPoll=t;polling=true;try{await request({type:'sync',code:state.code,token});if(!online){report('Ansluten igen.');online=true}}catch(e){online=false;if(state)report('Anslutningen avbröts. Försöker återansluta…')}finally{polling=false;if(signalPending)requestSignal()}
 }
 setInterval(()=>sync(),250);setInterval(clock,100);
+window.addEventListener('online',()=>sync(true));window.addEventListener('offline',()=>{online=false;if(state)report('Ingen internetanslutning. Försöker återansluta…')});
 document.addEventListener('visibilitychange',()=>{syncWake();if(!document.hidden)sync(true)});
 home();
 const joinCode=new URLSearchParams(location.search).get('code');if(/^\d{6}$/.test(joinCode||''))joinForm(joinCode);
-try{const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token&&(!joinCode||saved.code===joinCode)){token=saved.token;request({type:'sync',...saved}).catch(e=>{report(e.message);screen.insertAdjacentHTML('beforeend',btn('Återanslut till sparat spel','retry','secondary'))})}}catch{}
+try{const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token&&(!joinCode||saved.code===joinCode)){token=saved.token;request({type:'sync',...saved}).catch(e=>{report(e.message);if(token)screen.insertAdjacentHTML('beforeend',btn('Återanslut till sparat spel','retry','secondary'))})}}catch{}
