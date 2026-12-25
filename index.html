@@ -1,37 +1,11 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="39"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=39"></script>
-<script id="mao-appearance">
-(function () {
-  const key = 'mao_gds_appearance';
-  const system = window.matchMedia('(prefers-color-scheme: dark)');
-  const valid = value => ['system','light','dark'].includes(value) ? value : 'system';
-  let preference = 'system';
-  try { preference = valid(localStorage.getItem(key)); } catch (_) {}
-  function applyTheme() {
-    const theme = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
-    document.documentElement.dataset.theme = theme; document.documentElement.setAttribute("gds-theme",theme); const gds=document.getElementById("appTheme"); if(gds)gds.setAttribute("color-scheme",theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = theme === 'dark' ? '#0a0b0b' : '#f4f5f5';
-  }
-  applyTheme();
-  if (system.addEventListener) system.addEventListener('change', applyTheme);
-  else if (system.addListener) system.addListener(applyTheme);
-  document.addEventListener('DOMContentLoaded', function () {
-    applyTheme(); const select = document.getElementById('appearance');
-    select.value = preference;
-    select.addEventListener('change', function () {
-      preference = valid(select.value);
-      try { localStorage.setItem(key, preference); } catch (_) {}
-      applyTheme();
-    });
-  });
-})();
-</script>
+<meta charset="utf-8"><meta name="mao-version" content="40"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./theme.js?v=40"></script><script src="./green-core.js?v=39"></script>
 
 
-<link rel="manifest" href="./manifest.webmanifest?v=39">
+
+<link rel="manifest" href="./manifest.webmanifest?v=40">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=32">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=32">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -157,7 +131,7 @@ gds-button,gds-dropdown,gds-option{touch-action:manipulation}
 :root[data-input-mode="keyboard"] gds-button:focus-within::part(_button){outline-color:var(--gds-sys-color-content-neutral-01)}
 
 @media (display-mode:standalone){body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}}
-@media(max-width:480px){.app{padding:12px 12px 32px}.top{margin-bottom:8px}.grid{gap:10px}.hero h1{font:var(--gds-sys-text-heading-xl)}body:has(#game:not(.hidden-screen)) .app{padding-top:6px}}
+@media(max-width:480px){.app{padding:12px 12px 32px}.top{margin-bottom:8px}.grid{gap:10px}.hero h1{font:var(--gds-sys-text-heading-xl)}body[data-screen="game"] .app{padding-top:6px}}
 @media(max-width:350px){.grid{grid-template-columns:1fr}.time{font:var(--gds-sys-text-display-s)}}
 #startTrial{width:100%}
 .wordcard.thief-active .word{color:var(--gds-sys-color-content-warning-01)}
@@ -228,7 +202,7 @@ gds-button,gds-dropdown,gds-option{touch-action:manipulation}
 @media(orientation:landscape) and (min-width:540px) and (max-height:600px){
   .app{max-width:960px;padding:8px 12px 20px}
   .top{margin-bottom:8px}
-  body:has(#game:not(.hidden-screen)) .top{margin-bottom:6px}
+  body[data-screen="game"] .top{margin-bottom:6px}
   .play-panel{padding:8px;margin-bottom:8px}
   .play-layout{gap:12px}
   .gamehead{gap:6px}
@@ -371,9 +345,9 @@ body[data-screen="game"] .app{padding-top:10px;padding-bottom:12px}
 #resetAll:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
 
 /* v33: progressive disclosure, scoped to setup only. */
-body:has(#setup:not(.hidden-screen)) .app{max-width:640px}
-body:has(#setup:not(.hidden-screen)) .top{justify-content:center;margin:0 0 2px}
-body:has(#setup:not(.hidden-screen)) #resetAll{font:var(--gds-sys-text-heading-l);font-weight:600;letter-spacing:-.03em;text-transform:none;text-align:center;justify-content:center}
+body[data-screen="setup"] .app{max-width:640px}
+body[data-screen="setup"] .top{justify-content:center;margin:0 0 2px}
+body[data-screen="setup"] #resetAll{font:var(--gds-sys-text-heading-l);font-weight:600;letter-spacing:-.03em;text-transform:none;text-align:center;justify-content:center}
 #setup{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 #setup>.setup-welcome,#setup>.setup-players,#setup>.setup-rules,#setup>.setup-actions{grid-column:1;grid-row:auto;order:0;min-width:0;margin:0}
 #setup .setup-welcome{text-align:center}
@@ -412,9 +386,9 @@ body:has(#setup:not(.hidden-screen)) #resetAll{font:var(--gds-sys-text-heading-l
 #setup .bank-description{margin:0 0 14px;line-height:1.5}
 #setup #bankPanel .hint{margin-top:12px}
 
-@media(min-width:600px) and (orientation:portrait){body:has(#setup:not(.hidden-screen)) .app{padding-top:32px}#setup{gap:20px}}
+@media(min-width:600px) and (orientation:portrait){body[data-screen="setup"] .app{padding-top:32px}#setup{gap:20px}}
 @media(orientation:landscape) and (min-width:640px){
- body:has(#setup:not(.hidden-screen)) .app{max-width:1000px}
+ body[data-screen="setup"] .app{max-width:1000px}
  #setup{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
  #setup>.setup-welcome{grid-column:1/-1;grid-row:1}
  #setup>.setup-players{grid-column:1;grid-row:2}
@@ -425,16 +399,45 @@ body:has(#setup:not(.hidden-screen)) #resetAll{font:var(--gds-sys-text-heading-l
 }
 @media(orientation:landscape) and (max-width:760px){#setup #settingsPanel .grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:350px){#setup .setup-disclosure::part(_button){padding-inline:0}#setup .setup-players .mode-switch gds-button::part(_button){padding-inline:8px}}
-#setup .device-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-#setup .device-switch gds-button{width:100%;min-width:0}
-#setup .device-switch gds-button::part(_button){min-height:44px;white-space:normal}
-#setup .device-switch .device-current{display:grid;place-items:center;min-height:44px;border-radius:999px;background:var(--gds-sys-color-content-neutral-01,#101111);color:var(--gds-sys-color-l1-neutral-01,#fff);padding:8px;text-align:center;font-weight:500;line-height:1.3}
+
+/* Shared navigation and fast, static home layout. */
+.top{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;justify-content:initial!important}
+.top .brand{grid-column:2;grid-row:1;min-width:0;text-align:center;justify-self:center;overflow-wrap:normal}
+#resetAll{font-size:clamp(18px,4.7vw,25px)!important;line-height:1.15;text-align:center}
+#staticBrand{font-size:clamp(16px,4vw,20px)}
+#navBack{grid-column:1;grid-row:1}
+#themeToggle{grid-column:3;grid-row:1}
+.nav-icon{display:inline-grid;place-items:center;background:transparent;color:inherit;border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer;touch-action:manipulation}
+.nav-icon svg{width:24px;height:24px}
+.nav-icon:active{background:var(--gds-sys-color-l2-neutral-02,#ddd)}
+.nav-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+:root[data-theme=dark] .moon-icon,:root:not([data-theme=dark]) .sun-icon{display:none}
+#home{display:grid;gap:16px;max-width:520px;margin:12px auto 0}
+.home-intro{text-align:center;padding:16px 0 4px}
+.home-intro h1{font:var(--gds-sys-text-heading-xl);margin:0 0 8px;letter-spacing:-.03em}
+.home-intro h1:focus{outline:none}
+.home-intro p{margin:0}
+.home-modes{margin:0}
+.home-modes h2{margin-bottom:16px}
+.home-modes gds-button,#home>gds-button{display:block;width:100%}
+.home-modes gds-button::part(_button),#home>gds-button::part(_button){width:100%;min-height:48px}
+.home-modes .hint{margin:8px 0 20px}
+.home-modes .hint:last-child{margin-bottom:0}
+@media(orientation:landscape) and (max-height:550px){#home{gap:8px;margin-top:0}.home-intro{padding:0}.home-modes .hint{margin:4px 0 10px}}
 </style></head>
-<body><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app">
-<header class="top"><button type="button" class="brand" id="resetAll" aria-label="Beskriv kändisen – återställ allt" title="Återställ allt">Beskriv kändisen</button><div class="brand hidden-screen" id="staticBrand">BESKRIV KÄNDISEN</div></header>
+<body data-screen="home"><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app">
+<header class="top"><button id="navBack" class="nav-icon hidden-screen" type="button" aria-label="Tillbaka till startsidan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button type="button" class="brand hidden-screen" id="resetAll" aria-label="Beskriv kändisen – återställ allt" title="Återställ allt">Beskriv kändisen</button><div class="brand" id="staticBrand">BESKRIV KÄNDISEN</div><button id="themeToggle" class="nav-icon theme-toggle" type="button" aria-label="Byt tema"><svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z"/></svg><svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button></header>
 <div id="appNotice" class="app-notice hidden-screen"><gds-alert id="toast" variant="information"></gds-alert><gds-button id="dismissNotice" rank="outlined" size="small" wrapped>Stäng meddelande</gds-button></div><div id="formStatus" class="sr-only" role="status" aria-atomic="true"></div>
-<section id="setup" aria-labelledby="setupHeading">
-<div class="setup-welcome"><h1 id="setupHeading" tabindex="-1">Vem kan flest kändisar?</h1><div class="device-switch" role="group" aria-label="Antal telefoner"><span class="device-current" aria-current="true">En telefon</span><gds-button id="openOnline" rank="outlined" size="medium" wrapped>Flera telefoner</gds-button></div></div>
+<section id="home" aria-labelledby="homeHeading">
+<div class="home-intro"><h1 id="homeHeading" tabindex="-1">Vem kan flest kändisar?</h1><p class="hint">Beskriv kändisen. Gissa rätt. Samla poäng.</p></div>
+<gds-card class="panel home-modes" variant="neutral-02-outlined" padding="m" border-radius="s"><h2>Hur vill ni spela?</h2>
+<gds-button id="openSingle" size="large" rank="outlined" wrapped>En telefon</gds-button><p class="hint">Spela tillsammans på samma telefon.</p>
+<gds-button id="openOnline" size="large" rank="outlined" wrapped>Flera telefoner</gds-button><p class="hint">Anslut med spelkod och tryck för att svara.</p></gds-card>
+<gds-button id="resumeHome" class="hidden-screen" size="medium" rank="outlined" wrapped>Återuppta sparat spel</gds-button>
+<gds-button id="homeRules" size="medium" rank="tertiary" wrapped>Så fungerar spelet</gds-button>
+</section>
+<section id="setup" class="hidden-screen" aria-labelledby="setupHeading">
+<div class="setup-welcome"><h1 id="setupHeading" tabindex="-1">Vem kan flest kändisar?</h1></div>
 <gds-card class="panel setup-players" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title setup-mode-label">Spelläge</h2><div class="mode-switch" role="group" aria-label="Spelläge"><gds-button id="modeIndividual" rank="primary" size="medium" aria-pressed="true" wrapped>Individuellt</gds-button><gds-button id="modeTeam" rank="outlined" size="medium" aria-pressed="false" wrapped>Lagspel</gds-button></div><div id="individualSetup"><div class="section-heading-row"><h2 class="section-title">Spelare</h2><gds-button id="clearPlayers" class="hidden-screen" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn" wrapped>Rensa alla</gds-button></div><gds-flex class="addrow"><gds-input id="playerName" autocapitalize="sentences" maxlength="24" label="Lägg till spelare" size="large" enterkeyhint="done"></gds-input><gds-button id="addPlayer" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="playerFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-flex id="players" class="player-list"></gds-flex><p class="hint">Minst två spelare.</p></div><div id="teamSetup" class="hidden-screen">
 <h2 class="section-title">Lag</h2>
 <p class="team-method-label">Lagindelning</p>
@@ -745,7 +748,7 @@ function setText(el,value){const text=String(value);if(el.textContent!==text)el.
  for(let i=names.length;i<rows.length;i++)rows[i].remove();
 }
 function renderCustomCelebrities(){$('clearCustomCelebrities').classList.toggle('hidden-screen',customPeople.length===0);setText($('toggleCustomCelebrities'),'Tillagda ord ('+customPeople.length+')');renderNameChips($('customCelebrities'),customPeople,i=>{customPeople.splice(i,1);saveCustomPeople();inlineFeedback('celebrityFeedback');renderCustomCelebrities()},'Inga egna namn tillagda ännu.')}function toast(msg){setText($('toast'),msg);$('appNotice').classList.remove('hidden-screen')}
-function show(id){document.body.dataset.screen=id;$('resetAll').classList.toggle('hidden-screen',id!=='setup');$('staticBrand').classList.toggle('hidden-screen',id==='setup');['setup','game','result'].forEach(x=>$(x).classList.toggle('hidden-screen',x!==id));document.title='Beskriv kändisen';window.scrollTo(0,0);if(id==='setup')focusControl('setupHeading');if(id==='result')focusControl('resultHeading')}
+function show(id){document.body.dataset.screen=id;$('resetAll').classList.toggle('hidden-screen',id!=='setup');$('staticBrand').classList.toggle('hidden-screen',id==='setup');$('navBack').classList.toggle('hidden-screen',id!=='setup');['home','setup','game','result'].forEach(x=>$(x).classList.toggle('hidden-screen',x!==id));document.title='Beskriv kändisen';window.scrollTo(0,0);if(id==='home'){$('resumeHome').classList.toggle('hidden-screen',!hasSaved());focusControl('homeHeading')}if(id==='setup')focusControl('setupHeading');if(id==='result')focusControl('resultHeading')}
 function addPlayer(){let n=capitalizeName($('playerName').value);if(!n){setFieldError('playerName','Ange ett spelarnamn.');focusControl('playerName');return}if(players.some(p=>p.toLowerCase()===n.toLowerCase())){setFieldError('playerName','Namnet finns redan.');focusControl('playerName');return}setFieldError('playerName');players.push(n);$('playerName').value='';inlineFeedback('playerFeedback');renderPlayers();announce(n+' har lagts till.','formStatus')}
 function renderPlayers(){$('clearPlayers').classList.toggle('hidden-screen',players.length===0);renderNameChips($('players'),players,i=>{players.splice(i,1);inlineFeedback('playerFeedback');renderPlayers()})}
 const randomBuffer=new Uint32Array(1);function secureRandom(){if(window.crypto&&crypto.getRandomValues){crypto.getRandomValues(randomBuffer);return randomBuffer[0]/4294967296}return Math.random()}
@@ -925,7 +928,7 @@ function cleanDeck(excluded=takenKeys()){const seen=new Set();deck=deck.filter(n
 function removeDeckIdentity(n){const k=cardKey(n);deck=deck.filter(w=>cardKey(w)!==k)}
 function retireWord(n){if(!n)return;drawnThisGame.add(n);removeDeckIdentity(n);for(const p of passedThisGame)if(cardKey(p)===cardKey(n))passedThisGame.delete(p);passedBy.delete(cardKey(n))}
 function normalizePassed(raw){const result=new Map();for(const [n,v] of raw||[]){const k=cardKey(n);const values=Array.isArray(v)?v:[v];result.set(k,[...new Set([...(result.get(k)||[]),...values.filter(Number.isInteger)])])}return result}
-function setModeButton(id,on){const b=$(id);b.setAttribute('rank',on?'primary':'outlined');b.setAttribute('aria-pressed',String(on))}
+function setModeButton(id,on){const b=$(id),rank=on?'primary':'outlined',pressed=String(on);if(b.getAttribute('rank')!==rank)b.setAttribute('rank',rank);if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed)}
 function activeExplainer(index=turn){if(gameMode!=='team')return players[index];const m=activeTeams[index]?.members||[];return m.length?m[(teamOffsets[index]||0)%m.length]:''}
 function nextLabel(index=(turn+1)%players.length){const p=players[index],name=activeExplainer(index);return gameMode==='team'&&name?p+' · '+name:p}
 function activeDescription(){return gameMode==='team'?(activeExplainer()?activeExplainer()+' förklarar för '+players[turn]:players[turn]+' utser en förklarare'):players[turn]+' förklarar'}
@@ -1134,13 +1137,15 @@ function updateSettingsSummary(){
 $('toggleSettings').onclick=()=>setSetupDisclosure('toggleSettings','settingsPanel',$('toggleSettings').getAttribute('aria-expanded')!=='true');
 $('toggleBank').onclick=()=>setSetupDisclosure('toggleBank','bankPanel',$('toggleBank').getAttribute('aria-expanded')!=='true');
 for(const id of ['customMinutes','customRounds','customPasses'])$(id).addEventListener('input',updateSettingsSummary);
-$('showRules').onclick=()=>{
+function openRules(general=false){
  if($('modalRoot').children.length)return;
  const root=$('modalRoot');
- const rules=$(setupMode==='team'?'teamRules':'individualRules').innerHTML;
- root.innerHTML=`<gds-dialog open closedby="none" width="min(94vw,480px)" heading="Så fungerar spelet"><gds-flex slot="dialog" class="modal rules-help"><h2 id="rulesHelpHeading" tabindex="-1" autofocus>Så fungerar spelet</h2><div class="rules-help-body" id="rulesHelpBody" tabindex="0" role="region" aria-label="Spelregler"><p>Beskriv kändisen utan att säga själva namnet. ${setupMode==='team'?'Lagkamraterna gissar.':'Övriga spelare gissar.'}</p><div>${rules}</div><p class="hint">${esc($('rulesHint').textContent)}</p></div><gds-button id="closeRules" type="button" rank="primary" size="large" wrapped>Stäng</gds-button></gds-flex></gds-dialog>`;
- $('closeRules').onclick=()=>{root.replaceChildren();focusControl('showRules')};
-};
+ const rules=general?'<div class="rule"><b>En telefon:</b> Förklararen visar inte skärmen för de andra. Den som gissar rätt först får poäng genom att förklararen trycker på spelarens namn. I lagspel får laget poängen.</div><div class="rule"><b>Flera telefoner:</b> Skapa en session och dela spelkoden. Alla ansluter med sin egen telefon. Tryck på SVARA när du vet svaret. Den som trycker först får svara; om svaret är fel öppnas svarsknappen igen.</div><div class="rule"><b>Passa</b> om du inte känner igen kändisen. En tjuvbricka ger möjlighet att stjäla en poäng efter omgången.</div><div class="rule"><b>Vinnaren</b> är den spelare eller det lag som har flest poäng när spelet är slut.</div>':$(setupMode==='team'?'teamRules':'individualRules').innerHTML;
+ root.innerHTML=`<gds-dialog open closedby="none" width="min(94vw,480px)" heading="Så fungerar spelet"><gds-flex slot="dialog" class="modal rules-help"><h2 id="rulesHelpHeading" tabindex="-1" autofocus>Så fungerar spelet</h2><div class="rules-help-body" id="rulesHelpBody" tabindex="0" role="region" aria-label="Spelregler"><p>Beskriv kändisen utan att säga själva namnet. ${general?'Välj om ni vill spela individuellt eller i lag.':setupMode==='team'?'Lagkamraterna gissar.':'Övriga spelare gissar.'}</p><div>${rules}</div>${general?'':'<p class="hint">'+esc($('rulesHint').textContent)+'</p>'}</div><gds-button id="closeRules" type="button" rank="primary" size="large" wrapped>Stäng</gds-button></gds-flex></gds-dialog>`;
+ $('closeRules').onclick=()=>{root.replaceChildren();focusControl(general?'homeRules':'showRules')};
+}
+$('showRules').onclick=()=>openRules();$('homeRules').onclick=()=>openRules(true);
+$('openSingle').onclick=()=>show('setup');$('navBack').onclick=()=>show('home');$('resumeHome').onclick=()=>resumeGame();$('resumeHome').classList.toggle('hidden-screen',!hasSaved());
 updateSettingsSummary();
 
 // Green Core's input renders an empty native placeholder; add the optional example.
@@ -1161,7 +1166,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const updateSetupKey='mao_gds_update_setup';
   const updateFieldIds=['playerName','customCelebrity','duration','customMinutes','roundLimit','customRounds','passes','customPasses','difficulty','thieves'];
   const installedVersion=document.querySelector('meta[name="mao-version"]').content;
-  let pendingVersion=null,checkingUpdate=false,reloading=false,registration=null,setupReady=false;
+  let pendingVersion=null,checkingUpdate=false,reloading=false,registration=null,setupReady=false,lastUpdateCheck=0;
   let pointerActive=false,lastInteraction=0,updateTimer=null;
   function deferUpdate(){
     clearTimeout(updateTimer);
@@ -1172,21 +1177,21 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     document.addEventListener(type,()=>{if(type==='pointerup'||type==='pointercancel')pointerActive=false;lastInteraction=performance.now();if(pendingVersion)deferUpdate()},true);
   }
   function applyAvailableUpdate(){
-    if(!pendingVersion||reloading||!setupReady||gameActive||document.visibilityState!=='visible'||$('setup').classList.contains('hidden-screen')||$('modalRoot').children.length)return;
+    if(!pendingVersion||reloading||!setupReady||gameActive||document.visibilityState!=='visible'||!['home','setup'].includes(document.body.dataset.screen)||$('modalRoot').children.length)return;
     if(pointerActive||performance.now()-lastInteraction<600){deferUpdate();return}
     const active=document.activeElement;
     if(active&&['GDS-INPUT','GDS-DROPDOWN','INPUT','TEXTAREA'].includes(active.tagName))return;
     try{
       if(sessionStorage.getItem('mao_gds_update_attempt')===pendingVersion)return;
       const fields=Object.fromEntries(updateFieldIds.map(id=>[id,$(id).value]));
-      sessionStorage.setItem(updateSetupKey,JSON.stringify({players,fields,mode:setupMode,teamMethod,teamsDraft,randomRoster,teamCount:$("teamCount").value,individualRoster}));
+      sessionStorage.setItem(updateSetupKey,JSON.stringify({screen:document.body.dataset.screen,players,fields,mode:setupMode,teamMethod,teamsDraft,randomRoster,teamCount:$("teamCount").value,individualRoster}));
       sessionStorage.setItem('mao_gds_update_attempt',pendingVersion);
     }catch(_){return} // Never reload if the unsaved setup cannot be preserved.
     reloading=true;location.reload();
   }
   async function checkForUpdate(){
-    if(checkingUpdate||document.visibilityState!=='visible'||!navigator.onLine)return;
-    checkingUpdate=true;
+    if(gameActive||checkingUpdate||document.visibilityState!=='visible'||!navigator.onLine||Date.now()-lastUpdateCheck<30000)return;
+    checkingUpdate=true;lastUpdateCheck=Date.now();
     try{
       if(registration)registration.update().catch(()=>{});
       const response=await fetch('./index.html?mao-update-check='+Date.now(),{cache:'no-store'});
@@ -1205,11 +1210,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   window.addEventListener('pageshow',checkForUpdate);
   window.addEventListener('online',checkForUpdate);
   document.addEventListener('focusout',deferUpdate);
-  new MutationObserver(applyAvailableUpdate).observe($('setup'),{attributes:true,attributeFilter:['class']});
+  new MutationObserver(()=>{applyAvailableUpdate();if(['home','setup'].includes(document.body.dataset.screen))checkForUpdate()}).observe(document.body,{attributes:true,attributeFilter:['data-screen']});
   window.restoreUpdateSetup=function(){
     try{
       const data=JSON.parse(sessionStorage.getItem(updateSetupKey)||'null');
-      if(data){sessionStorage.removeItem(updateSetupKey);if(Array.isArray(data.players)){players=data.players;renderPlayers()}restoreTeamSetup(data);for(const id of updateFieldIds){if(data.fields&&data.fields[id]!=null)$(id).value=data.fields[id]}for(const id of ['duration','roundLimit','passes'])$(id).onchange?.()}
+      if(data){sessionStorage.removeItem(updateSetupKey);if(Array.isArray(data.players)){players=data.players;renderPlayers()}restoreTeamSetup(data);for(const id of updateFieldIds){if(data.fields&&data.fields[id]!=null)$(id).value=data.fields[id]}for(const id of ['duration','roundLimit','passes'])$(id).onchange?.();if(data.screen==='setup')show('setup')}
     }catch(_){}
     setupReady=true;applyAvailableUpdate();
   };
