@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="35"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=35"></script>
+<meta charset="utf-8"><meta name="mao-version" content="36"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=36"></script>
 <script id="mao-appearance">
 (function () {
   const key = 'mao_gds_appearance';
@@ -31,7 +31,7 @@
 </script>
 
 
-<link rel="manifest" href="./manifest.webmanifest?v=35">
+<link rel="manifest" href="./manifest.webmanifest?v=36">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=32">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=32">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -431,13 +431,13 @@ body:has(#setup:not(.hidden-screen)) #resetAll{font:var(--gds-sys-text-heading-l
 <div id="appNotice" class="app-notice hidden-screen"><gds-alert id="toast" variant="information"></gds-alert><gds-button id="dismissNotice" rank="outlined" size="small" wrapped>Stäng meddelande</gds-button></div><div id="formStatus" class="sr-only" role="status" aria-atomic="true"></div>
 <section id="setup" aria-labelledby="setupHeading">
 <div class="setup-welcome"><h1 id="setupHeading" tabindex="-1">Vem kan flest kändisar?</h1></div>
-<gds-card class="panel setup-players" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title setup-mode-label">Spelläge</h2><div class="mode-switch" role="group" aria-label="Spelläge"><gds-button id="modeIndividual" rank="primary" size="medium" aria-pressed="true" wrapped>Individuellt</gds-button><gds-button id="modeTeam" rank="outlined" size="medium" aria-pressed="false" wrapped>Lagspel</gds-button></div><div id="individualSetup"><div class="section-heading-row"><h2 class="section-title">Spelare</h2><gds-button id="clearPlayers" class="hidden-screen" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn" wrapped>Rensa alla</gds-button></div><gds-flex class="addrow"><gds-input id="playerName" autocapitalize="sentences" maxlength="24" label="Skriv ett spelarnamn" size="large" enterkeyhint="done"></gds-input><gds-button id="addPlayer" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="playerFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-flex id="players" class="player-list"></gds-flex><p class="hint">Minst två spelare.</p></div><div id="teamSetup" class="hidden-screen">
+<gds-card class="panel setup-players" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title setup-mode-label">Spelläge</h2><div class="mode-switch" role="group" aria-label="Spelläge"><gds-button id="modeIndividual" rank="primary" size="medium" aria-pressed="true" wrapped>Individuellt</gds-button><gds-button id="modeTeam" rank="outlined" size="medium" aria-pressed="false" wrapped>Lagspel</gds-button></div><div id="individualSetup"><div class="section-heading-row"><h2 class="section-title">Spelare</h2><gds-button id="clearPlayers" class="hidden-screen" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn" wrapped>Rensa alla</gds-button></div><gds-flex class="addrow"><gds-input id="playerName" autocapitalize="sentences" maxlength="24" label="Lägg till spelare" size="large" enterkeyhint="done"></gds-input><gds-button id="addPlayer" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="playerFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-flex id="players" class="player-list"></gds-flex><p class="hint">Minst två spelare.</p></div><div id="teamSetup" class="hidden-screen">
 <h2 class="section-title">Lag</h2>
 <p class="team-method-label">Lagindelning</p>
 <div class="mode-switch team-method-switch" role="group" aria-label="Lagindelning"><gds-button id="manualTeams" rank="primary" size="medium" aria-pressed="true" wrapped>Manuellt</gds-button><gds-button id="randomTeams" rank="outlined" size="medium" aria-pressed="false" wrapped>Slumpa lag</gds-button></div>
 <div id="randomSetup" class="hidden-screen">
 <div class="section-heading-row team-subheading"><h3>Spelare <span id="randomTotal" class="mini"></span></h3><gds-button id="clearRandomNames" class="hidden-screen team-clear" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn för slumpning" wrapped>Rensa alla</gds-button></div>
-<gds-flex class="addrow"><gds-input id="randomName" label="Skriv ett spelarnamn" autocapitalize="sentences" maxlength="24" size="large" enterkeyhint="done"></gds-input><gds-button id="addRandomName" rank="primary" size="medium" wrapped>Lägg till</gds-button></gds-flex>
+<gds-flex class="addrow"><gds-input id="randomName" label="Lägg till spelare" autocapitalize="sentences" maxlength="24" size="large" enterkeyhint="done"></gds-input><gds-button id="addRandomName" rank="primary" size="medium" wrapped>Lägg till</gds-button></gds-flex>
 <p id="randomFeedback" class="inline-feedback" role="status" aria-live="polite"></p>
 <gds-flex id="randomNames" class="player-list"></gds-flex><p id="randomHint" class="hint"></p>
 <div id="randomControls" class="hidden-screen"><gds-input id="teamCount" type="number" min="2" step="1" value="2" label="Antal lag" size="large"></gds-input><gds-button id="shuffleTeams" rank="primary" size="medium" wrapped><gds-icon-arrow-rotate-counter-clockwise slot="lead" size="s" aria-hidden="true"></gds-icon-arrow-rotate-counter-clockwise><span id="shuffleLabel">Slumpa lag</span></gds-button></div>
@@ -1137,6 +1137,16 @@ $('showRules').onclick=()=>{
  $('closeRules').onclick=()=>{root.replaceChildren();focusControl('showRules')};
 };
 updateSettingsSummary();
+
+// Green Core's input renders an empty native placeholder; add the optional example.
+customElements.whenDefined('gds-input').then(async()=>{
+ for(const id of ['playerName','randomName']){
+  const field=$(id);
+  await field.updateComplete;
+  const input=field.shadowRoot?.querySelector('input');
+  if(input)input.placeholder='Spelarens namn';
+ }
+});
 
 </script><script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
