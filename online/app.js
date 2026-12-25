@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 const screen=$('screen'),status=$('status');
 const endpoint=window.BK_ENDPOINT||'/api';
+const params=new URLSearchParams(location.search),explicitJoin=params.get('join')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let state=null,token=null,offset=0,busy=false,polling=false,online=true,shown=-1,sessionGeneration=0,view='home',pollTimer=null,clockTimer=null,feedbackTimer=null,feedbackSeen=null,feedbackUntil=0;
 const storage='bk_beta_session_v1';
@@ -29,7 +30,7 @@ function connectLive(){
 function requestSignal(){signalPending=true;clearTimeout(signalTimer);signalTimer=setTimeout(()=>sync(true),Math.max(0,200-(Date.now()-lastPoll)))}
 
 function setView(next){view=next;$('navBack').hidden=next==='session';}
-$('navBack').addEventListener('click',()=>{if(busy)return;if(view==='home'){location.href='../';return}home();report('')});
+$('navBack').addEventListener('click',()=>{if(busy)return;if(view==='home'||(view==='join'&&explicitJoin)){location.href='../';return}home();report('')});
 function schedulePoll(delay){clearTimeout(pollTimer);if(!state||!token||state.phase==='finished')return;pollTimer=setTimeout(()=>sync(),delay??(socketReady?3500:750))}
 function scheduleClock(){clearTimeout(clockTimer);clock();if(!state||state.phase!=='play'||state.settings.seconds===0||!state.deadline)return;const ms=currentTime();if(ms<=0){if(!busy&&!polling)sync(true);return}clockTimer=setTimeout(scheduleClock,Math.min(1000,(ms-1)%1000+12))}
 
@@ -39,7 +40,7 @@ const select=(id,label,options)=>'<label>'+label+'<select id="'+id+'">'+options.
 const report=s=>status.textContent=s;
 function home(){closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);clearTimeout(feedbackTimer);feedbackSeen=null;feedbackUntil=0;sessionGeneration++;state=null;syncWake();shown=-1;setView('home');screen.innerHTML='<h2>Flera telefoner</h2>'+btn('Skapa spel med flera telefoner','setup','secondary')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'}
 function setup(){sessionGeneration++;setView('setup');screen.innerHTML='<h2>Skapa session</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[240,'4 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[2,'2 rundor'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel'],['hard','Utmanande']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'</div>'+btn('Skapa spelkod','create','brand');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
-function joinForm(code=''){sessionGeneration++;setView('join');screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></label>'+btn('Anslut','join','brand');$('code').value=/^\d{6}$/.test(code)?code:''}
+function joinForm(code=''){sessionGeneration++;setView('join');screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000"></label>'+btn('Anslut','join','brand');$('code').value=/^\d{6}$/.test(code)?code:''}
 const isGone=p=>p?.removed===true;
 const isOnline=p=>p?.connected!==false&&!isGone(p);
 function presenceLabel(p){return '<span class="presence '+(isOnline(p)?'connected':isGone(p)?'left':'offline')+'">'+(isOnline(p)?'Ansluten':isGone(p)?'Lämnat':'Frånkopplad')+'</span>'}
@@ -155,7 +156,7 @@ async function action(type,target,button){
  }catch(e){report(e.message);shown=-1;if(state)render()}finally{busy=false;if(button){button.removeAttribute('aria-busy');button.classList.remove('pending')}if(signalPending)requestSignal();schedulePoll();scheduleClock()}
 }
 screen.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled)action(b.dataset.action,b.dataset.target,b)});
-screen.addEventListener('input',e=>{if(e.target.id==='name'&&e.target.value.trim()){e.target.removeAttribute('aria-invalid');$('nameError').hidden=true}});
+screen.addEventListener('input',e=>{if(e.target.id==='code')e.target.value=e.target.value.replace(/[^0-9]/g,'').slice(0,6);if(e.target.id==='name'&&e.target.value.trim()){e.target.removeAttribute('aria-invalid');$('nameError').hidden=true}});
 screen.addEventListener('keydown',e=>{if(e.key==='Enter'&&['name','code'].includes(e.target.id)&&['setup','join'].includes(view)){e.preventDefault();const button=screen.querySelector('[data-action="'+(view==='join'?'join':'create')+'"]');button?.click()}});
 screen.addEventListener('change',async e=>{if(!e.target.dataset.player||busy)return;busy=true;try{await request({type:'team',code:state.code,token,player:e.target.dataset.player,team:Number(e.target.value)})}catch(err){report(err.message);shown=-1;render()}finally{busy=false;if(signalPending)requestSignal();schedulePoll()}});
 async function sync(force=false){
@@ -170,5 +171,5 @@ async function sync(force=false){
 window.addEventListener('online',()=>sync(true));window.addEventListener('offline',()=>{online=false;if(state)report('Ingen internetanslutning. Försöker återansluta…')});
 document.addEventListener('visibilitychange',()=>{syncWake();if(!document.hidden)sync(true)});
 home();
-const joinCode=new URLSearchParams(location.search).get('code');if(/^\d{6}$/.test(joinCode||''))joinForm(joinCode);
-try{const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token&&(!joinCode||saved.code===joinCode)){token=saved.token;const generation=sessionGeneration;request({type:'sync',...saved}).catch(e=>{if(generation!==sessionGeneration)return;report(e.message);if(token)screen.insertAdjacentHTML('beforeend',btn('Återanslut till sparat spel','retry','secondary'))})}}catch{}
+const joinCode=params.get('code');if(explicitJoin||/^\d{6}$/.test(joinCode||''))joinForm(joinCode||'');
+try{const saved=JSON.parse(localStorage.getItem(storage));if(!explicitJoin&&saved?.token&&(!joinCode||saved.code===joinCode)){token=saved.token;const generation=sessionGeneration;request({type:'sync',...saved}).catch(e=>{if(generation!==sessionGeneration)return;report(e.message);if(token)screen.insertAdjacentHTML('beforeend',btn('Återanslut till sparat spel','retry','secondary'))})}}catch{}

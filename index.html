@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="43"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./theme.js?v=40"></script><script src="./green-core.js?v=39"></script>
+<meta charset="utf-8"><meta name="mao-version" content="44"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./theme.js?v=40"></script><script src="./green-core.js?v=39"></script>
 
 
 
@@ -423,16 +423,6 @@ body[data-screen="setup"] #resetAll{font:var(--gds-sys-text-heading-l);font-weig
 .home-modes gds-button::part(_button),#home>gds-button::part(_button){width:100%;min-height:48px}
 .home-modes .hint{margin:8px 0 20px}
 .home-modes .hint:last-child{margin-bottom:0}
-.quick-join{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--gds-sys-color-border-neutral-02,#d9dddd)}
-.quick-join label{font:var(--gds-sys-text-body-m-medium,500 16px/1.5 system-ui,sans-serif)}
-.quick-join-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
-.quick-join-row input,.quick-join-row button{font:inherit;min-height:48px;min-width:0;box-sizing:border-box;touch-action:manipulation}
-.quick-join-row input{width:100%;border:1px solid var(--gds-sys-color-border-neutral-01,#777);border-radius:8px;padding:10px 12px;color:inherit;background:var(--gds-sys-color-l2-neutral-02,#e9ebeb);font-variant-numeric:tabular-nums}
-.quick-join-row input::placeholder{color:var(--gds-sys-color-content-neutral-02,#606866);opacity:1}
-.quick-join-row button{border:1px solid transparent;border-radius:999px;padding:10px 20px;font-weight:500;cursor:pointer;background:var(--gds-sys-color-content-neutral-01,#101111);color:var(--gds-sys-color-l2-neutral-01,#fff)}
-.quick-join-row button:active{opacity:.8}
-.quick-join-row input:focus-visible,.quick-join-row button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-
 @media(orientation:landscape) and (max-height:550px){#home{gap:8px;margin-top:0}.home-intro{padding:0}.home-modes .hint{margin:4px 0 10px}}
 </style></head>
 <body data-screen="home"><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app">
@@ -443,11 +433,7 @@ body[data-screen="setup"] #resetAll{font:var(--gds-sys-text-heading-l);font-weig
 <gds-card class="panel home-modes" variant="neutral-02-outlined" padding="m" border-radius="s"><h2>Hur vill ni spela?</h2>
 <gds-button id="openSingle" size="large" rank="outlined" wrapped>En telefon</gds-button><p class="hint">Spela tillsammans på samma telefon.</p>
 <gds-button id="openOnline" size="large" rank="outlined" wrapped>Flera telefoner</gds-button><p class="hint">Använd era egna telefoner och tryck för att svara.</p>
-<form id="quickJoin" class="quick-join" action="./online/" method="get">
-<input type="hidden" name="mao-update-check" value="1">
-<label for="homeCode">Har du en spelkod?</label>
-<div class="quick-join-row"><input id="homeCode" name="code" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="go" pattern="[0-9]{6}" required placeholder="6 siffror" title="Ange en spelkod med sex siffror"><button type="submit">Anslut</button></div>
-</form></gds-card>
+<gds-button id="openJoin" size="large" rank="primary" wrapped>Anslut till ett spel</gds-button></gds-card>
 <gds-button id="resumeHome" class="hidden-screen" size="medium" rank="outlined" wrapped>Återuppta sparat spel</gds-button>
 <gds-button id="homeRules" size="medium" rank="tertiary" wrapped>Så fungerar spelet</gds-button>
 </section>
@@ -1177,9 +1163,7 @@ function preserveLocalSetup(){
   try{sessionStorage.setItem('mao_gds_update_setup',JSON.stringify({players,fields:Object.fromEntries(['playerName','customCelebrity','duration','customMinutes','roundLimit','customRounds','passes','customPasses','difficulty','thieves'].map(id=>[id,$(id).value])),mode:setupMode,teamMethod,teamsDraft,randomRoster,teamCount:$('teamCount').value,individualRoster}))}catch(_){}
 }
 document.getElementById('openOnline').addEventListener('click',()=>{preserveLocalSetup();location.href='./online/?mao-update-check=1'});
-const homeCode=document.getElementById('homeCode');
-homeCode.addEventListener('input',()=>{const digits=homeCode.value.replace(/[^0-9]/g,'').slice(0,6);if(homeCode.value!==digits)homeCode.value=digits});
-document.getElementById('quickJoin').addEventListener('submit',preserveLocalSetup);
+document.getElementById('openJoin').addEventListener('click',()=>{preserveLocalSetup();location.href='./online/?mao-update-check=1&join=1'});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const updateSetupKey='mao_gds_update_setup';
   const updateFieldIds=['playerName','customCelebrity','duration','customMinutes','roundLimit','customRounds','passes','customPasses','difficulty','thieves'];
