@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="34"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=34"></script>
+<meta charset="utf-8"><meta name="mao-version" content="35"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=35"></script>
 <script id="mao-appearance">
 (function () {
   const key = 'mao_gds_appearance';
@@ -31,7 +31,7 @@
 </script>
 
 
-<link rel="manifest" href="./manifest.webmanifest?v=34">
+<link rel="manifest" href="./manifest.webmanifest?v=35">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=32">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=32">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -847,7 +847,7 @@ function startTrial(){
   players=players.slice();
   if(players.length<2){
     for(let i=1;players.length<3;i++){
-      const n='Testspelare '+i;
+      const n='Spelare '+i;
       if(!players.some(p=>p.toLowerCase()===n.toLowerCase()))players.push(n);
     }
   }
@@ -1021,7 +1021,7 @@ function resetAllSetup(){
 }
 $('resetAll').onclick=resetAllSetup;
 function validTeamSetup(trial=false){if(trial&&teamsDraft.length<2&&teamMethod==='random')return true;const names=teamsDraft.map(t=>capitalizeName(t.name));if(teamsDraft.length<2||names.some(n=>!n)||new Set(names.map(keyName)).size!==names.length){teamError('Ange minst två olika lagnamn.');return false}if(teamMethod==='random'&&(teamsDraft.some(t=>t.members.length<2)||teamsDraft.flatMap(t=>t.members).length!==randomRoster.length)){teamError('Slumpa lagen innan spelet börjar.');return false}return true}
-function configureSides(trial=false){gameMode=setupMode;individualRoster=players.slice();if(gameMode==='team'){activeTeams=cloneTeams(teamsDraft.length>=2?teamsDraft:[{name:'Lag 1',members:[]},{name:'Lag 2',members:[]}]);activeTeams.forEach(t=>t.name=capitalizeName(t.name));players=activeTeams.map(t=>t.name);teamOffsets=activeTeams.map(t=>t.members.length?Math.floor(secureRandom()*t.members.length):0)}else{activeTeams=[];teamOffsets=[];players=players.slice();if(trial&&players.length<2){for(let i=1;players.length<3;i++){const n='Testspelare '+i;if(!players.includes(n))players.push(n)}}}}
+function configureSides(trial=false){gameMode=setupMode;individualRoster=players.slice();if(gameMode==='team'){activeTeams=cloneTeams(teamsDraft.length>=2?teamsDraft:[{name:'Lag 1',members:[]},{name:'Lag 2',members:[]}]);activeTeams.forEach(t=>t.name=capitalizeName(t.name));players=activeTeams.map(t=>t.name);teamOffsets=activeTeams.map(t=>t.members.length?Math.floor(secureRandom()*t.members.length):0)}else{activeTeams=[];teamOffsets=[];players=players.slice();if(trial&&players.length<2){for(let i=1;players.length<3;i++){const n='Spelare '+i;if(!players.includes(n))players.push(n)}}}}
 function restoreRoster(){if(gameMode==='team'||trialMode)players=individualRoster.slice();renderPlayers()}
 function beginNew(trial=false){clearNotice();lastTheftAnnouncement='';configureSides(trial);savedThieves=players.map(()=>0);finalTheftCursor=null;trialMode=trial;gameActive=true;finalizing=false;clockSaveId=null;turnPhase='play';heldDraw=null;current=null;lastActionIndex=-1;setTrialView(trial);originalStartGame();queueSaveGame();syncWake()}
 startGame=function(){if(gameActive)return;if(setupMode==='individual'&&players.length<2)return originalStartGame();if(setupMode==='team'&&!validTeamSetup()){$('teamFeedback').scrollIntoView({block:'center'});return;}if(!validateSettings())return;if(hasSaved()){const root=$('modalRoot');root.innerHTML='<gds-dialog open closedby="none" width="min(94vw,440px)" heading="Sparat spel"><gds-flex slot="dialog" class="modal"><h2>Ersätta sparat spel?</h2><p>Det tidigare spelet försvinner om du startar ett nytt.</p><gds-button id="replaceSaved" variant="negative" size="large">Starta nytt spel</gds-button><gds-button id="keepSaved" rank="outlined" size="large">Avbryt</gds-button></gds-flex></gds-dialog>';$('replaceSaved').onclick=()=>{root.innerHTML='';beginNew()};$('keepSaved').onclick=()=>{root.innerHTML='';focusControl('startGame')};return}beginNew()};
