@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const screen=$('screen'),status=$('status');
 const endpoint=window.BK_ENDPOINT||'/api';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-let state=null,token=null,offset=0,busy=false,polling=false,online=true,shown=-1,sessionGeneration=0,view='home',pollTimer=null,clockTimer=null,feedbackTimer=null;
+let state=null,token=null,offset=0,busy=false,polling=false,online=true,shown=-1,sessionGeneration=0,view='home',pollTimer=null,clockTimer=null,feedbackTimer=null,feedbackSeen=null,feedbackUntil=0;
 const storage='bk_beta_session_v1';
 let wakeLock=null,wakePending=false;
 async function syncWake(){if(!state||!['ready','play','paused','last','steal','summary'].includes(state.phase)||document.hidden){if(wakeLock){try{await wakeLock.release()}catch{}wakeLock=null}return}if(!navigator.wakeLock||wakeLock||wakePending)return;wakePending=true;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{}finally{wakePending=false}}
@@ -37,7 +37,7 @@ const btn=(label,action,cl='',attrs='')=>'<button type="button" class="'+cl+'" d
 const input=(id,label,placeholder='',type='text')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" maxlength="40" autocapitalize="words" required aria-describedby="nameError"><span id="nameError" class="field-error" role="alert" hidden></span></label>';
 const select=(id,label,options)=>'<label>'+label+'<select id="'+id+'">'+options.map(([v,t,selected])=>'<option value="'+v+'" '+(selected?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
 const report=s=>status.textContent=s;
-function home(){closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);clearTimeout(feedbackTimer);sessionGeneration++;state=null;syncWake();shown=-1;setView('home');screen.innerHTML='<h2>Flera telefoner</h2>'+btn('Skapa spel med flera telefoner','setup','secondary')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'}
+function home(){closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);clearTimeout(feedbackTimer);feedbackSeen=null;feedbackUntil=0;sessionGeneration++;state=null;syncWake();shown=-1;setView('home');screen.innerHTML='<h2>Flera telefoner</h2>'+btn('Skapa spel med flera telefoner','setup','secondary')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'}
 function setup(){sessionGeneration++;setView('setup');screen.innerHTML='<h2>Skapa session</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[240,'4 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[2,'2 rundor'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel'],['hard','Utmanande']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'</div>'+btn('Skapa spelkod','create','brand');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
 function joinForm(code=''){sessionGeneration++;setView('join');screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></label>'+btn('Anslut','join','brand');$('code').value=/^\d{6}$/.test(code)?code:''}
 const isGone=p=>p?.removed===true;
@@ -58,7 +58,7 @@ function feedbackMarkup(fallback=''){
 }
 function updateFeedback(){
  clearTimeout(feedbackTimer);const el=$('personalFeedback');if(!el||!state)return;
- const f=state.feedback,remaining=f?f.expiresAt-(Date.now()+offset):0;
+ const f=state.feedback;if(f&&f.id!==feedbackSeen){feedbackSeen=f.id;feedbackUntil=performance.now()+4000;}const remaining=f?feedbackUntil-performance.now():0;
  if(remaining>0){
   el.className='answer-feedback '+(f.correct?'correct':'wrong');
   el.textContent=f.correct?(state.settings.mode==='team'?'✓ Rätt! +1 poäng till laget':'✓ Rätt! +1 poäng'):'✕ Fel svar';
