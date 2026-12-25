@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'bk-gds-pwa-' + encodeURIComponent(new URL(self.registration.scope).pathname) + '-';
-const CACHE = CACHE_PREFIX + '37';
-const ASSETS = ['./index.html', './green-core.js?v=37', './manifest.webmanifest?v=37', './icon-192.png?v=32', './icon-512.png?v=32', './apple-touch-icon.png?v=32', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = CACHE_PREFIX + '38';
+const ASSETS = ['./index.html', './green-core.js?v=38', './manifest.webmanifest?v=38', './icon-192.png?v=32', './icon-512.png?v=32', './apple-touch-icon.png?v=32', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
@@ -11,6 +11,9 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
   const url = new URL(request.url);
+  const scope = new URL(self.registration.scope);
+  if (url.pathname !== scope.pathname && url.pathname !== scope.pathname + 'index.html' && request.mode === 'navigate') return;
+  if (url.pathname.startsWith(scope.pathname + 'online/')) return;
   if (url.searchParams.has('mao-update-check')) {
     event.respondWith(fetch(request,{cache:'no-store'}));
     return;

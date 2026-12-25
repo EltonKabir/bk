@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="37"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=37"></script>
+<meta charset="utf-8"><meta name="mao-version" content="38"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=38"></script>
 <script id="mao-appearance">
 (function () {
   const key = 'mao_gds_appearance';
@@ -31,7 +31,7 @@
 </script>
 
 
-<link rel="manifest" href="./manifest.webmanifest?v=37">
+<link rel="manifest" href="./manifest.webmanifest?v=38">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=32">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=32">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -425,12 +425,16 @@ body:has(#setup:not(.hidden-screen)) #resetAll{font:var(--gds-sys-text-heading-l
 }
 @media(orientation:landscape) and (max-width:760px){#setup #settingsPanel .grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:350px){#setup .setup-disclosure::part(_button){padding-inline:0}#setup .setup-players .mode-switch gds-button::part(_button){padding-inline:8px}}
+#setup .device-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+#setup .device-switch gds-button{width:100%;min-width:0}
+#setup .device-switch gds-button::part(_button){min-height:44px;white-space:normal}
+#setup .device-switch .device-current{display:grid;place-items:center;min-height:44px;border-radius:999px;background:var(--gds-sys-color-content-neutral-01,#101111);color:var(--gds-sys-color-l1-neutral-01,#fff);padding:8px;text-align:center;font-weight:500;line-height:1.3}
 </style></head>
 <body><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app">
 <header class="top"><button type="button" class="brand" id="resetAll" aria-label="Beskriv kändisen – återställ allt" title="Återställ allt">Beskriv kändisen</button><div class="brand hidden-screen" id="staticBrand">BESKRIV KÄNDISEN</div></header>
 <div id="appNotice" class="app-notice hidden-screen"><gds-alert id="toast" variant="information"></gds-alert><gds-button id="dismissNotice" rank="outlined" size="small" wrapped>Stäng meddelande</gds-button></div><div id="formStatus" class="sr-only" role="status" aria-atomic="true"></div>
 <section id="setup" aria-labelledby="setupHeading">
-<div class="setup-welcome"><h1 id="setupHeading" tabindex="-1">Vem kan flest kändisar?</h1></div>
+<div class="setup-welcome"><h1 id="setupHeading" tabindex="-1">Vem kan flest kändisar?</h1><div class="device-switch" role="group" aria-label="Antal telefoner"><span class="device-current" aria-current="true">En telefon</span><gds-button id="openOnline" rank="outlined" size="medium" wrapped>Flera telefoner</gds-button></div></div>
 <gds-card class="panel setup-players" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title setup-mode-label">Spelläge</h2><div class="mode-switch" role="group" aria-label="Spelläge"><gds-button id="modeIndividual" rank="primary" size="medium" aria-pressed="true" wrapped>Individuellt</gds-button><gds-button id="modeTeam" rank="outlined" size="medium" aria-pressed="false" wrapped>Lagspel</gds-button></div><div id="individualSetup"><div class="section-heading-row"><h2 class="section-title">Spelare</h2><gds-button id="clearPlayers" class="hidden-screen" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn" wrapped>Rensa alla</gds-button></div><gds-flex class="addrow"><gds-input id="playerName" autocapitalize="sentences" maxlength="24" label="Lägg till spelare" size="large" enterkeyhint="done"></gds-input><gds-button id="addPlayer" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="playerFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-flex id="players" class="player-list"></gds-flex><p class="hint">Minst två spelare.</p></div><div id="teamSetup" class="hidden-screen">
 <h2 class="section-title">Lag</h2>
 <p class="team-method-label">Lagindelning</p>
@@ -1149,6 +1153,10 @@ async function setPlayerNamePlaceholder(field){
 for(const id of ['playerName','randomName'])setPlayerNamePlaceholder($(id));
 
 </script><script>
+document.getElementById('openOnline').addEventListener('click',()=>{
+  try{sessionStorage.setItem('mao_gds_update_setup',JSON.stringify({players,fields:Object.fromEntries(['playerName','customCelebrity','duration','customMinutes','roundLimit','customRounds','passes','customPasses','difficulty','thieves'].map(id=>[id,$(id).value])),mode:setupMode,teamMethod,teamsDraft,randomRoster,teamCount:$('teamCount').value,individualRoster}))}catch(_){}
+  location.href='./online/?mao-update-check=1';
+});
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const updateSetupKey='mao_gds_update_setup';
   const updateFieldIds=['playerName','customCelebrity','duration','customMinutes','roundLimit','customRounds','passes','customPasses','difficulty','thieves'];
