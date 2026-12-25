@@ -13,7 +13,7 @@ function closeSocket(){
  if(socket){socket.onclose=null;socket.close();socket=null}
 }
 function connectLive(){
- if(!window.BK_REALTIME_URL||!state?.channel||state.phase==='finished'){closeSocket();return}
+ if(!window.BK_REALTIME_URL||!state?.channel||state.phase==='closed'){closeSocket();return}
  if(socketChannel===state.channel&&socket)return;
  closeSocket();socketChannel=state.channel;
  const ws=new WebSocket(window.BK_REALTIME_URL);socket=ws;const topic='realtime:'+state.channel;
@@ -31,14 +31,14 @@ function requestSignal(){signalPending=true;clearTimeout(signalTimer);signalTime
 
 function setView(next){view=next;$('navBack').hidden=next==='session';}
 $('navBack').addEventListener('click',()=>{if(busy)return;if(view==='home'||(view==='join'&&explicitJoin)){location.href='../';return}home();report('')});
-function schedulePoll(delay){clearTimeout(pollTimer);if(!state||!token||state.phase==='finished')return;pollTimer=setTimeout(()=>sync(),delay??(socketReady?3500:750))}
+function schedulePoll(delay){clearTimeout(pollTimer);if(!state||!token||state.phase==='closed')return;pollTimer=setTimeout(()=>sync(),delay??(state.phase==='finished'?4500:socketReady?3500:750))}
 function scheduleClock(){clearTimeout(clockTimer);clock();if(!state||state.phase!=='play'||state.settings.seconds===0||!state.deadline)return;const ms=currentTime();if(ms<=0){if(!busy&&!polling)sync(true);return}clockTimer=setTimeout(scheduleClock,Math.min(1000,(ms-1)%1000+12))}
 
 const btn=(label,action,cl='',attrs='')=>'<button type="button" class="'+cl+'" data-action="'+action+'" '+attrs+'>'+esc(label)+'</button>';
 const input=(id,label,placeholder='',type='text')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" maxlength="40" autocapitalize="words" required aria-describedby="nameError"><span id="nameError" class="field-error" role="alert" hidden></span></label>';
 const select=(id,label,options)=>'<label>'+label+'<select id="'+id+'">'+options.map(([v,t,selected])=>'<option value="'+v+'" '+(selected?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
 const report=s=>status.textContent=s;
-function home(){closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);clearTimeout(feedbackTimer);feedbackSeen=null;feedbackUntil=0;sessionGeneration++;state=null;syncWake();shown=-1;setView('home');screen.innerHTML='<h2>Flera telefoner</h2>'+btn('Skapa spel med flera telefoner','setup','secondary')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'}
+function home(){renderedGame=-1;delete screen.dataset.phase;closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);clearTimeout(feedbackTimer);feedbackSeen=null;feedbackUntil=0;sessionGeneration++;state=null;syncWake();shown=-1;setView('home');screen.innerHTML='<h2>Flera telefoner</h2>'+btn('Skapa spel med flera telefoner','setup','secondary')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'}
 function setup(){sessionGeneration++;setView('setup');screen.innerHTML='<h2>Skapa session</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[240,'4 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[2,'2 rundor'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel'],['hard','Utmanande']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'</div>'+btn('Skapa spelkod','create','brand');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
 function joinForm(code=''){sessionGeneration++;setView('join');screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000"></label>'+btn('Anslut','join','brand');$('code').value=/^\d{6}$/.test(code)?code:''}
 const isGone=p=>p?.removed===true;
@@ -53,7 +53,7 @@ function player(id){return state.players.find(x=>x.id===id)}
 function sideName(id){return state.settings.mode==='team'?'Lag '+(Number(id)+1):player(id)?.name||''}
 function leaderboard(){return '<div class="score"><h3>Poängställning</h3>'+Object.entries(state.scores).sort((a,b)=>state.settings.mode==='individual'?(Number(isGone(player(a[0])))-Number(isGone(player(b[0])))||b[1]-a[1]):b[1]-a[1]).map(([id,points])=>'<div class="row"><span>'+esc(sideName(id))+(state.settings.mode==='individual'&&isGone(player(id))?' <span class="muted">(lämnat)</span>':'')+'</span><strong>'+points+' p</strong></div>').join('')+'</div>'}
 function currentTime(){if(state?.deadline!==null&&state?.deadline!==undefined)return Math.max(0,state.deadline-(Date.now()+offset));return state?.remaining||0}
-function clock(){const t=$('timer');if(!t||!state)return;const ms=currentTime(),sec=Math.ceil(ms/1000);let value=state.settings.seconds===0?'∞':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(t.textContent!==value)t.textContent=value}
+function clock(){const t=$('timer');if(!t||!state)return;const ms=currentTime(),sec=Math.ceil(ms/1000);let value=state.settings.seconds===0?'∞':String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(t.textContent!==value)t.textContent=value;t.classList.toggle('urgent',state.phase==='play'&&state.settings.seconds!==0&&sec<=10)}
 function feedbackMarkup(fallback=''){
  return '<p id="personalFeedback" class="answer-feedback muted" role="status" aria-live="polite" data-fallback="'+esc(fallback)+'">'+esc(fallback)+'</p>'
 }
@@ -62,23 +62,60 @@ function updateFeedback(){
  const f=state.feedback;if(f&&f.id!==feedbackSeen){feedbackSeen=f.id;feedbackUntil=performance.now()+4000;}const remaining=f?feedbackUntil-performance.now():0;
  if(remaining>0){
   el.className='answer-feedback '+(f.correct?'correct':'wrong');
-  el.textContent=f.correct?(state.settings.mode==='team'?'✓ Rätt! +1 poäng till laget':'✓ Rätt! +1 poäng'):'✕ Fel svar';
+  const value=f.correct?(state.settings.mode==='team'?'✓ Rätt! +1 poäng till laget':'✓ Rätt! +1 poäng'):'✕ Fel svar';if(el.textContent!==value)el.textContent=value;
   el.hidden=false;feedbackTimer=setTimeout(updateFeedback,remaining+20);
  }else{
-  el.className='answer-feedback muted';el.textContent=el.dataset.fallback;el.hidden=!el.dataset.fallback;
+  el.className='answer-feedback muted';if(el.textContent!==el.dataset.fallback)el.textContent=el.dataset.fallback;el.hidden=!el.dataset.fallback;
  }
 }
+
+let renderedGame=-1;
+const renderedHTML=new WeakMap();
+function patchScreen(html,game){
+ const t=document.createElement('template');t.innerHTML=html;
+ // Match stable controls by ID/action. Never replace an unrelated action in-place.
+ const key=e=>e.id?'#'+e.id:e.dataset.action?'action:'+e.dataset.action+':'+(e.dataset.target||'')+(e.dataset.action==='endTurn'?':'+e.textContent:''):e.dataset.player?'player:'+e.dataset.player:e.tagName+':'+e.className;
+ function patch(parent,incoming){
+  const old=[...parent.children],used=new Set();
+  for(let i=0;i<incoming.length;i++){
+   const next=incoming[i],wanted=next.outerHTML,k=key(next);
+   let el=old.find(x=>!used.has(x)&&key(x)===k);
+   if(el){
+    used.add(el);
+    if(renderedHTML.get(el)!==wanted){
+     if(el.id==='timer'){/* clock owns timer text */}
+     else if(el.id==='personalFeedback'){el.dataset.fallback=next.dataset.fallback}
+     else if(el.tagName==='BUTTON'){
+      if(el.textContent!==next.textContent)el.textContent=next.textContent;
+      for(const a of [...el.attributes])if(!next.hasAttribute(a.name)&&a.name!=='aria-busy')el.removeAttribute(a.name);
+      for(const a of next.attributes)if(el.getAttribute(a.name)!==a.value)el.setAttribute(a.name,a.value);
+     }else if(['play-main','play-side','turn-header','turn-title','grid answer-actions','grid','stack','presence-list'].includes(el.className)||el.id==='presence'){patch(el,[...next.children])}
+     else{el.replaceWith(next);el=next}
+    }
+    if(el.tagName==='BUTTON')el.disabled=next.disabled;
+   }else el=next;
+   renderedHTML.set(el,wanted);
+   if(parent.children[i]!==el)parent.insertBefore(el,parent.children[i]||null);
+  }
+  while(parent.children.length>incoming.length)parent.lastElementChild.remove();
+ }
+ if(renderedGame!==game||view!=='session'){screen.replaceChildren();renderedGame=game}
+ patch(screen,[...t.content.children]);
+}
+
 function render(){
  if(!state)return;
- setView('session');const signature=JSON.stringify({...state,version:0,serverNow:0});if(shown===signature){clock();return}shown=signature;const wasOpen=$('presence')?.open;
+ const oldView=view;setView('session');if(oldView!=='session')renderedGame=-1;const signature=JSON.stringify({...state,version:0,serverNow:0});if(shown===signature){clock();return}shown=signature;const wasOpen=$('presence')?.open;
  const s=state,active=player(s.active),mine=s.role==='explainer',isTeam=s.settings.mode==='team';
  let html='';
  if(s.phase==='lobby'){
-  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Dela spelkod','share','secondary')+'<div class="stack">'+s.players.filter(p=>!isGone(p)).map(p=>'<div class="presence-row"><div class="presence-name"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" style="max-width:95px">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','secondary small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',s.players.filter(p=>!isGone(p)).length<2||s.players.some(p=>!isGone(p)&&!isOnline(p))?'disabled':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+btn('Lämna på den här telefonen','leave','secondary');
+  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Dela spelkod','share','secondary')+'<div class="stack">'+s.players.filter(p=>!isGone(p)).map(p=>'<div class="presence-row"><div class="presence-name"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" style="max-width:95px">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','secondary small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',s.players.filter(p=>!isGone(p)).length<2||s.players.some(p=>!isGone(p)&&!isOnline(p))?'disabled':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+(s.host?btn('Avsluta spelsessionen','closeSession','danger'):'')+btn('Lämna på den här telefonen','leave','secondary');
+ }else if(s.phase==='closed'){
+  html='<h2>Spelsessionen är avslutad</h2><p class="hint">Spelledaren har avslutat sessionen för alla deltagare.</p>'+btn('Till startsidan','startHome','brand');
  }else if(s.phase==='finished'){
-  html='<h2>Slutresultat</h2>'+leaderboard()+'<h3>Spelarstatistik</h3>'+s.players.map(p=>'<div class="row"><span>'+esc(p.name)+'</span><span>'+p.correct+' rätt · '+p.passes+' pass</span></div>').join('')+btn('Till startsidan','leave','brand');
+  html='<h2>Slutresultat</h2>'+leaderboard()+'<h3>Spelarstatistik</h3>'+s.players.map(p=>'<div class="row"><span>'+esc(p.name)+'</span><span>'+p.correct+' rätt · '+p.passes+' pass</span></div>').join('')+(s.host?btn('Spela igen med samma spelare','rematch','brand'):'<p class="hint">Spelledaren kan starta ett nytt spel med samma deltagare.</p>')+btn('Till startsidan','leave','secondary');
  }else{
-  html='<div class="row"><span class="muted">Runda '+s.round+(s.settings.rounds?' av '+s.settings.rounds:'')+'</span><span class="muted">'+(isTeam?esc(sideName(active?.team)):'')+'</span></div><h2 style="margin:0">'+esc(active?.name||'')+' '+(mine?'(du)':'')+' förklarar</h2><div id="timer" class="timer" aria-label="Tid kvar"></div>';
+  html='<div class="turn-header"><div class="turn-title"><div class="muted round-meta">Runda '+s.round+(s.settings.rounds?' av '+s.settings.rounds:'')+(isTeam?' · '+esc(sideName(active?.team)):'')+'</div><h2>'+esc(active?.name||'')+(mine?' (du)':'')+'</h2><span class="muted">Förklarar</span></div><div id="timer" class="timer" aria-label="Tid kvar"></div></div><div class="play-main">';
   if(active&&!isOnline(active)){
    html+='<div class="connection-note" role="status"><strong>'+esc(active.name)+' är frånkopplad</strong><span>Väntar på återanslutning.</span></div>';
    if(s.host)html+=btn('Hoppa över spelarens tur','skipTurn','secondary','data-target="'+active.id+'"');
@@ -89,7 +126,7 @@ function render(){
   else if(['play','paused','last','exhausted'].includes(s.phase)){
    if(mine){
     html+=s.card?.thief?'<div class="word">TJUV!</div>'+btn('Nästa ord','nextWord','brand',s.phase==='paused'?'disabled':''):s.card?.name?'<div class="word">'+esc(s.card.name)+'</div>':'<div class="word">Inga fler tillgängliga namn</div>';
-    if(s.buzz){html+='<div class="answer"><span>Först att svara</span><strong>'+esc(player(s.buzz)?.name)+'</strong></div>'+btn('Rätt svar','right','brand',s.phase==='paused'?'disabled':'')+btn('Fel svar','wrong','secondary',s.phase==='paused'?'disabled':'')}
+    if(s.buzz){html+='<div class="answer"><span>Först att svara</span><strong>'+esc(player(s.buzz)?.name)+'</strong></div>'+'<div class="grid answer-actions">'+btn('Rätt svar','right','brand',s.phase==='paused'?'disabled':'')+btn('Fel svar','wrong','secondary',s.phase==='paused'?'disabled':'')+'</div>'}
     else if(s.phase==='last'){html+='<p>Hann någon svara rätt innan tiden tog slut?</p>'+s.eligible.map(id=>btn(player(id).name,'lastAward','secondary','data-target="'+id+'"')).join('')+btn('Ingen gissade rätt','endTurn','secondary')}
     else if(s.phase==='play'&&!s.card?.thief){html+='<p class="hint">Väntar på svarsknappen.</p>'+btn('Passa'+(s.passesLeft>=0?' ('+s.passesLeft+')':''),'pass','brand',s.passesLeft===0?'disabled':'')}
     html+='<div class="grid">'+btn(s.phase==='paused'?'Fortsätt':'Pausa',s.phase==='paused'?'resume':'pause','secondary',['play','paused'].includes(s.phase)?'':'disabled')+btn('Ångra','undo','secondary',!s.canUndo||s.phase==='last'?'disabled':'')+'</div>'+'';
@@ -102,10 +139,11 @@ function render(){
   if(s.host&&!mine&&s.phase==='steal')html+=btn('Nästa spelare','nextTurn','secondary');
   if((mine||s.host)&&['ready','play','paused','last','exhausted'].includes(s.phase)&&(!active||isOnline(active)||!s.host))html+=btn('Avsluta omgång','endTurn','secondary');
   if(s.feedback&&!html.includes('id="personalFeedback"'))html+=feedbackMarkup();
-  html+=leaderboard()+presenceList(s);if(!s.host)html+=btn('Lämna spelet','leave','secondary');if(s.host)html+=btn('Avsluta spelet','finish','danger')+btn('Lämna spelet','leave','secondary');
+  html+='</div><div class="play-side">'+leaderboard()+presenceList(s);if(!s.host)html+=btn('Lämna spelet','leave','secondary');if(s.host)html+=btn('Avsluta spelet','finish','danger')+btn('Lämna spelet','leave','secondary');html+='</div>';
  }
- screen.innerHTML=html;if(wasOpen&&$('presence'))$('presence').open=true;clock();updateFeedback();
+ screen.dataset.phase=s.phase;patchScreen(html,s.gameId||0);if(wasOpen&&$('presence'))$('presence').open=true;clock();updateFeedback();
 }
+function goHome(){try{localStorage.removeItem(storage)}catch{}token=null;closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);state=null;sessionGeneration++;location.href='../'}
 function clearSession(message=''){
  try{localStorage.removeItem(storage)}catch{}token=null;home();report(message);
 }
@@ -120,7 +158,7 @@ async function request(msg){
  const next=out.state;
  if(out.token)token=out.token;
  if(!state||next.code!==state.code||next.version>=state.version){const promoted=state&&state.code===next.code&&!state.host&&next.host;offset=next.serverNow-(start+Date.now())/2;state=next;render();if(promoted)report('Du har tagit över som spelledare.');connectLive();syncWake();scheduleClock();schedulePoll()}
- if(token)try{localStorage.setItem(storage,JSON.stringify({code:next.code,token}))}catch{}
+ if(next.phase==='closed'){try{localStorage.removeItem(storage)}catch{}}else if(token)try{localStorage.setItem(storage,JSON.stringify({code:next.code,token}))}catch{}
  return out;
 }
 async function action(type,target,button){
@@ -135,9 +173,13 @@ async function action(type,target,button){
   }
   if(type==='retry'){const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token)await request({type:'sync',...saved});return}
   
+  if(type==='startHome'){goHome();return}
+  if(type==='closeSession'&&!confirm('Avsluta spelsessionen för alla deltagare?'))return;
+  if(type==='rematch'&&!confirm('Starta ett nytt spel med samma deltagare? Poängen nollställs.'))return;
   if(type==='leave'){
-   if(state?.phase!=='finished'){if(!confirm('Lämna spelet permanent? Dina tidigare poäng finns kvar.'))return;await request({type:'leave',code:state.code,token})}
-   clearSession();return
+   if(state?.phase==='closed'){goHome();return}
+   if(state?.phase!=='finished'&&!confirm('Lämna spelet permanent? Dina tidigare poäng finns kvar.'))return;
+   await request({type:'leave',code:state.code,token});goHome();return
   }
   if(type==='create'||type==='join'){
    const field=$('name'),name=field.value.trim();
@@ -152,7 +194,7 @@ async function action(type,target,button){
   if(type==='endTurn'&&state.role!=='explainer'&&!confirm('Avsluta '+(player(state.active)?.name||'spelarens')+' omgång? Redan utdelade poäng behålls.'))return;
   if(type==='nextTurn'&&state.phase==='steal'&&!confirm('Gå vidare? Oanvända tjuvbrickor sparas.'))return;
   if(type==='buzz'){screen.querySelector('[data-action=buzz]').disabled=true}
-  await request({type,code:state.code,token,cardId:state.card?.id,turnId:state.turnId,player:['lastAward','remove','skipTurn'].includes(type)?target:undefined,side:type==='steal'?target:undefined});
+  await request({type,code:state.code,token,cardId:state.card?.id,turnId:state.turnId,gameId:state.gameId||0,player:['lastAward','remove','skipTurn'].includes(type)?target:undefined,side:type==='steal'?target:undefined});
  }catch(e){report(e.message);shown=-1;if(state)render()}finally{busy=false;if(button){button.removeAttribute('aria-busy');button.classList.remove('pending')}if(signalPending)requestSignal();schedulePoll();scheduleClock()}
 }
 screen.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled)action(b.dataset.action,b.dataset.target,b)});
@@ -160,7 +202,7 @@ screen.addEventListener('input',e=>{if(e.target.id==='code')e.target.value=e.tar
 screen.addEventListener('keydown',e=>{if(e.key==='Enter'&&['name','code'].includes(e.target.id)&&['setup','join'].includes(view)){e.preventDefault();const button=screen.querySelector('[data-action="'+(view==='join'?'join':'create')+'"]');button?.click()}});
 screen.addEventListener('change',async e=>{if(!e.target.dataset.player||busy)return;busy=true;try{await request({type:'team',code:state.code,token,player:e.target.dataset.player,team:Number(e.target.value)})}catch(err){report(err.message);shown=-1;render()}finally{busy=false;if(signalPending)requestSignal();schedulePoll()}});
 async function sync(force=false){
- if(!state||!token||state.phase==='finished')return;
+ if(!state||!token||state.phase==='closed')return;
  if(busy||polling){if(force)signalPending=true;schedulePoll(250);return;}
  const t=Date.now();if(!force&&!signalPending&&t-lastPoll<(socketReady?3500:750)&&!(state.deadline&&currentTime()<=0)){schedulePoll();return}
  signalPending=false;lastPoll=t;polling=true;
