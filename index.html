@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="mao-version" content="32"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=32"></script>
+<meta charset="utf-8"><meta name="mao-version" content="33"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./green-core.js?v=33"></script>
 <script id="mao-appearance">
 (function () {
   const key = 'mao_gds_appearance';
@@ -31,7 +31,7 @@
 </script>
 
 
-<link rel="manifest" href="./manifest.webmanifest?v=32">
+<link rel="manifest" href="./manifest.webmanifest?v=33">
 <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=32">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=32">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -369,15 +369,62 @@ body[data-screen="game"] .app{padding-top:10px;padding-bottom:12px}
 #resetAll{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:100%;border:0;background:transparent;color:inherit;padding:0;text-align:left;cursor:pointer;touch-action:manipulation}
 #resetAll:active{opacity:.7}
 #resetAll:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+
+/* v33: progressive disclosure, scoped to setup only. */
+body:has(#setup:not(.hidden-screen)) .app{max-width:640px}
+body:has(#setup:not(.hidden-screen)) .top{justify-content:center;margin:0 0 2px}
+body:has(#setup:not(.hidden-screen)) #resetAll{font:var(--gds-sys-text-heading-l);font-weight:600;letter-spacing:-.03em;text-transform:none;text-align:center;justify-content:center}
+#setup{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+#setup>.setup-welcome,#setup>.setup-players,#setup>.setup-rules,#setup>.setup-actions{grid-column:1;grid-row:auto;order:0;min-width:0;margin:0}
+#setup .setup-welcome{text-align:center}
+#setupHeading{font:var(--gds-sys-text-body-m-regular);color:var(--gds-sys-color-content-neutral-02);margin:0 0 4px;overflow-wrap:normal}
+#setupHeading:focus{outline:none}
+#setup .setup-mode-label{font:var(--gds-sys-text-heading-s);margin-bottom:12px}
+#setup .setup-players .mode-switch{margin-bottom:20px}
+#setup .setup-players .player-list:empty{display:none}
+#setup .setup-players .hint{margin-top:12px}
+#setup .setup-disclosure-heading{margin:0;font:inherit}
+#setup .setup-disclosure{display:block;width:100%;min-width:0}
+#setup .setup-disclosure::part(_button){width:100%;min-height:56px;padding:4px 0;justify-content:space-between;text-align:left;white-space:normal;border-radius:var(--gds-sys-radius-s)}
+#setup .setup-disclosure-copy{display:grid;min-width:0;flex:1;gap:4px;text-align:left;white-space:normal}
+#setup .setup-disclosure-title{font:var(--gds-sys-text-body-m-medium);font-weight:600}
+#setup #settingsSummary{line-height:1.35;white-space:normal;overflow-wrap:normal}
+#setup .setup-disclosure gds-icon-chevron-bottom{flex-shrink:0;pointer-events:none}
+#setup .setup-disclosure[aria-expanded=true] gds-icon-chevron-bottom{transform:rotate(180deg)}
+#setup #settingsPanel{padding-top:16px;margin-top:8px;border-top:1px solid var(--gds-sys-color-border-neutral-02)}
+#setup .setup-bank{margin-top:16px;padding-top:8px;border-top:1px solid var(--gds-sys-color-border-neutral-02)}
+#setup #bankPanel{padding-top:8px}
+#setup .setup-actions{display:grid;gap:10px}
+#setup #resumeSaved,#setup #startGame{width:100%;max-width:none;justify-self:stretch;order:0}
+#setup #startGame::part(_button){min-height:56px;font:var(--gds-sys-text-body-m-medium)}
+#setup .setup-help-actions{display:flex;flex-direction:column;align-items:center;gap:2px}
+#setup .setup-help-actions gds-button{width:auto;max-width:100%}
+#setup .setup-help-actions gds-button::part(_button){min-height:44px;white-space:normal}
+.rules-help .rule{padding:10px 0;line-height:1.5}
+.rules-help .rule:last-child{padding-bottom:0}
+.rules-help .hint{margin:0;line-height:1.5}
+@media(min-width:600px) and (orientation:portrait){body:has(#setup:not(.hidden-screen)) .app{padding-top:32px}#setup{gap:20px}}
+@media(orientation:landscape) and (min-width:640px){
+ body:has(#setup:not(.hidden-screen)) .app{max-width:1000px}
+ #setup{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #setup>.setup-welcome{grid-column:1/-1;grid-row:1}
+ #setup>.setup-players{grid-column:1;grid-row:2}
+ #setup>.setup-rules{grid-column:2;grid-row:2}
+ #setup>.setup-actions{grid-column:1/-1;grid-row:3;width:100%;max-width:580px;justify-self:center}
+ #setup .setup-help-actions{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:8px}
+ #setup #settingsPanel .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:landscape) and (max-width:760px){#setup #settingsPanel .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:350px){#setup .setup-disclosure::part(_button){padding-inline:0}#setup .setup-players .mode-switch gds-button::part(_button){padding-inline:8px}}
 </style></head>
 <body><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app">
-<header class="top"><button type="button" class="brand" id="resetAll" aria-label="Beskriv kändisen – återställ allt" title="Återställ allt">BESKRIV KÄNDISEN</button><div class="brand hidden-screen" id="staticBrand">BESKRIV KÄNDISEN</div></header>
+<header class="top"><button type="button" class="brand" id="resetAll" aria-label="Beskriv kändisen – återställ allt" title="Återställ allt">Beskriv kändisen</button><div class="brand hidden-screen" id="staticBrand">BESKRIV KÄNDISEN</div></header>
 <div id="appNotice" class="app-notice hidden-screen"><gds-alert id="toast" variant="information"></gds-alert><gds-button id="dismissNotice" rank="outlined" size="small" wrapped>Stäng meddelande</gds-button></div><div id="formStatus" class="sr-only" role="status" aria-atomic="true"></div>
 <section id="setup" aria-labelledby="setupHeading">
-<div class="setup-intro"><gds-card class="hero" variant="neutral-02-outlined" padding="m" border-radius="s"><div class="eyebrow">Ett spel för hela sällskapet</div><h1 id="setupHeading" tabindex="-1">Vem kan flest<br>kändisar?</h1><p id="heroCopy">Beskriv kändisen. Var först med rätt svar. Samla individuella poäng.</p><gds-button id="startTrial" class="hero-trial" size="large" type="button" rank="outlined" wrapped="">Testa en provrunda</gds-button></gds-card>
-<gds-card class="panel setup-players" variant="neutral-02-outlined" padding="m" border-radius="s"><div class="mode-switch" role="group" aria-label="Spelläge"><gds-button id="modeIndividual" rank="primary" size="medium" aria-pressed="true" wrapped>Individuellt</gds-button><gds-button id="modeTeam" rank="outlined" size="medium" aria-pressed="false" wrapped>Lagspel</gds-button></div><div id="individualSetup"><div class="section-heading-row"><h2 class="section-title">1. Spelare</h2><gds-button id="clearPlayers" class="hidden-screen" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn" wrapped>Rensa alla</gds-button></div><gds-flex class="addrow"><gds-input id="playerName" autocapitalize="sentences" maxlength="24" label="Skriv ett spelarnamn" size="large" enterkeyhint="done"></gds-input><gds-button id="addPlayer" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="playerFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-flex id="players" class="player-list"></gds-flex><p class="hint">Minst två spelare. Lägg till så många ni vill.</p></div><div id="teamSetup" class="hidden-screen">
-<h2 class="section-title">1. Lag</h2>
-<p class="team-method-label">Hur vill ni skapa lagen?</p>
+<div class="setup-welcome"><h1 id="setupHeading" tabindex="-1">Vem kan flest kändisar?</h1></div>
+<gds-card class="panel setup-players" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title setup-mode-label">Spelläge</h2><div class="mode-switch" role="group" aria-label="Spelläge"><gds-button id="modeIndividual" rank="primary" size="medium" aria-pressed="true" wrapped>Individuellt</gds-button><gds-button id="modeTeam" rank="outlined" size="medium" aria-pressed="false" wrapped>Lagspel</gds-button></div><div id="individualSetup"><div class="section-heading-row"><h2 class="section-title">Spelare</h2><gds-button id="clearPlayers" class="hidden-screen" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn" wrapped>Rensa alla</gds-button></div><gds-flex class="addrow"><gds-input id="playerName" autocapitalize="sentences" maxlength="24" label="Skriv ett spelarnamn" size="large" enterkeyhint="done"></gds-input><gds-button id="addPlayer" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="playerFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-flex id="players" class="player-list"></gds-flex><p class="hint">Minst två spelare.</p></div><div id="teamSetup" class="hidden-screen">
+<h2 class="section-title">Lag</h2>
+<p class="team-method-label">Lagindelning</p>
 <div class="mode-switch team-method-switch" role="group" aria-label="Lagindelning"><gds-button id="manualTeams" rank="primary" size="medium" aria-pressed="true" wrapped>Manuellt</gds-button><gds-button id="randomTeams" rank="outlined" size="medium" aria-pressed="false" wrapped>Slumpa lag</gds-button></div>
 <div id="randomSetup" class="hidden-screen">
 <div class="section-heading-row team-subheading"><h3>Spelare <span id="randomTotal" class="mini"></span></h3><gds-button id="clearRandomNames" class="hidden-screen team-clear" type="button" rank="tertiary" variant="negative" size="medium" aria-label="Rensa alla spelarnamn för slumpning" wrapped>Rensa alla</gds-button></div>
@@ -392,11 +439,22 @@ body[data-screen="game"] .app{padding-top:10px;padding-bottom:12px}
 <div id="teamCards"></div>
 <gds-button id="addTeam" rank="outlined" size="medium" wrapped>+ Lägg till lag</gds-button>
 </div><p id="teamFeedback" class="inline-feedback" role="status" aria-live="polite"></p>
-</div></gds-card></div>
-<gds-card class="panel setup-rules" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title">2. Spelregler</h2><gds-grid class="grid"><div class="field"><gds-dropdown id="duration" label="Tid per omgång" size="medium" width="100%" value="120" data-initial="120"><gds-option value="30">30 sekunder</gds-option><gds-option value="60">1 minut</gds-option><gds-option value="90">1 minut 30 sek</gds-option><gds-option value="120">2 minuter</gds-option><gds-option value="180">3 minuter</gds-option><gds-option value="240">4 minuter</gds-option><gds-option value="300">5 minuter</gds-option><gds-option value="unlimited">Obegränsad tid</gds-option><gds-option value="custom">Egen tid…</gds-option></gds-dropdown><div id="customTime" class="field hidden-screen"><gds-input id="customMinutes" type="number" min="1" max="10" step="any" value="2" label="Minuter (1–10)" size="large"></gds-input></div></div><div class="field"><gds-dropdown id="roundLimit" label="Antal rundor" size="medium" width="100%" value="5" data-initial="5"><gds-option value="1">1 runda</gds-option><gds-option value="2">2 rundor</gds-option><gds-option value="3">3 rundor</gds-option><gds-option value="5">5 rundor</gds-option><gds-option value="10">10 rundor</gds-option><gds-option value="infinite">Oändligt</gds-option><gds-option value="custom">Eget antal…</gds-option></gds-dropdown><div id="customRoundField" class="field hidden-screen"><gds-input id="customRounds" type="number" min="1" step="1" value="5" label="Rundor (minst 1)" size="large"></gds-input></div></div><div class="field"><gds-dropdown id="passes" label="Pass per omgång" size="medium" width="100%" value="infinite" data-initial="infinite"><gds-option value="0">Ingen</gds-option><gds-option value="1">1 pass</gds-option><gds-option value="3">3 pass</gds-option><gds-option value="infinite">Oändligt</gds-option><gds-option value="custom">Eget antal…</gds-option></gds-dropdown><div id="customPassField" class="field hidden-screen"><gds-input id="customPasses" type="number" min="0" step="1" value="5" label="Antal pass" size="large"></gds-input></div></div><div class="field"><gds-dropdown id="difficulty" label="Svårighetsgrad" size="medium" width="100%" value="mixed" data-initial="mixed"><gds-option value="mixed">Blandad</gds-option><gds-option value="easy">Lätt</gds-option><gds-option value="medium">Medel</gds-option><gds-option value="hard">Utmanande</gds-option></gds-dropdown></div><div class="field"><gds-dropdown id="thieves" label="Tjuvbrickor" size="medium" width="100%" value="on" data-initial="on"><gds-option value="on">Aktiverade</gds-option><gds-option value="off">Avstängda</gds-option></gds-dropdown></div><div class="field"><gds-dropdown id="timerSound" label="Ljud" size="medium" width="100%" value="on" data-initial="on"><gds-option value="on">På</gds-option><gds-option value="off">Av</gds-option></gds-dropdown></div><div class="field"><gds-dropdown id="appearance" label="Utseende" size="medium" width="100%" value="system" data-initial="system"><gds-option value="system">System</gds-option><gds-option value="light">Ljust</gds-option><gds-option value="dark">Mörkt</gds-option></gds-dropdown></div><div class="field reset-field"><gds-button id="resetSettings" type="button" rank="outlined" size="medium" aria-label="Återställ spelregler till standardvärden" wrapped><gds-icon-arrow-rotate-counter-clockwise slot="lead" size="s" aria-hidden="true"></gds-icon-arrow-rotate-counter-clockwise>Återställ</gds-button></div></gds-grid><p id="rulesHint" class="hint">Tiden och passinställningen gäller för varje spelares tur. En runda är klar när alla har förklarat en gång. Spelet avslutas efter valt antal rundor, eller manuellt om ni vill sluta tidigare. Första förklararen lottas; därefter följer turerna spelarlistans ordning.</p></gds-card>
-<gds-card class="panel setup-scoring" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title">3. Poängregler</h2><div id="individualRules"><div class="rule"><b>+1 poäng</b> endast till den första personen som gissar rätt på varje kändis.</div><div class="rule"><b>Förklararen får inga poäng för kändisar</b> under sin egen tur.</div><div class="rule"><b>Tjuvbricka:</b> dyker upp oförutsägbart utan fast antal eller synligt mönster. Efter sin omgång får den aktiva spelaren stjäla 1 poäng per tjuvbricka från andra spelare. Om ingen har poäng att stjäla sparas brickan automatiskt till nästa egna tur. Kvarvarande brickor hanteras även innan slutresultatet.</div><div class="rule"><b>Pass:</b> kändisen läggs tillbaka i högen och kan dyka upp igen senare. Passade namn kan återkomma för andra spelare; övriga använda namn gör det inte.</div></div><div id="teamRules" class="hidden-screen"><div class="rule"><b>+1 poäng</b> till det aktiva laget för varje rätt gissad kändis.</div><div class="rule">En lagmedlem förklarar utan att säga namnet. Övriga i det aktiva laget gissar.</div><div class="rule"><b>Tjuvbricka:</b> efter omgången stjäl laget 1 poäng per tjuvbricka från andra lag. Om inget annat lag har poäng sparas brickan automatiskt till nästa egna tur. Kvarvarande brickor hanteras även innan slutresultatet.</div><div class="rule"><b>Pass:</b> passade namn kan återkomma för andra lag; övriga använda namn gör det inte.</div></div></gds-card>
-<gds-card class="panel setup-bank" variant="neutral-02-outlined" padding="m" border-radius="s"><h2 class="section-title">Kändisbank</h2><gds-flex class="addrow"><gds-input id="customCelebrity" autocapitalize="sentences" maxlength="60" label="Lägg till ett namn" size="large" enterkeyhint="done"></gds-input><gds-button id="addCelebrity" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="celebrityFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-button id="toggleCustomCelebrities" type="button" aria-expanded="false" aria-controls="customCelebrityPanel" style="margin-top:12px;width:100%" size="medium" rank="outlined" wrapped="">Tillagda ord (0)</gds-button><div id="customCelebrityPanel" class="hidden-screen"><gds-flex id="customCelebrities" class="player-list"></gds-flex><gds-button id="clearCustomCelebrities" class="hidden-screen" type="button" rank="outlined" variant="negative" size="medium" wrapped><gds-icon-trash-can slot="lead" size="s" aria-hidden="true"></gds-icon-trash-can>Ta bort alla tillagda ord</gds-button></div><p class="hint">Lägg till hur många egna namn ni vill. De blandas in bland de inbyggda kändisarna och kan inte upprepas under samma spel, om de inte passas.</p></gds-card>
-<gds-button id="resumeSaved" class="secondary hidden-screen" style="width:100%;margin-bottom:12px" size="medium" type="button" rank="outlined" wrapped="">Återuppta sparat spel</gds-button><gds-button id="startGame" style="width:100%;padding:17px;font-size:17px" size="large" type="button" variant="brand" rank="primary" wrapped="">Starta spelet</gds-button>
+</div></gds-card>
+<gds-card class="panel setup-rules" variant="neutral-02-outlined" padding="m" border-radius="s">
+<h2 class="setup-disclosure-heading"><gds-button id="toggleSettings" class="setup-disclosure" type="button" rank="tertiary" size="large" aria-expanded="false" aria-controls="settingsPanel" wrapped><span class="setup-disclosure-copy"><span class="setup-disclosure-title">Spelinställningar</span><span id="settingsSummary" class="mini">2 minuter · 5 rundor · Oändliga pass</span></span><gds-icon-chevron-bottom size="m" aria-hidden="true"></gds-icon-chevron-bottom></gds-button></h2>
+<div id="settingsPanel" class="hidden-screen">
+<gds-grid class="grid"><div class="field"><gds-dropdown id="duration" label="Tid per omgång" size="medium" width="100%" value="120" data-initial="120"><gds-option value="30">30 sekunder</gds-option><gds-option value="60">1 minut</gds-option><gds-option value="90">1 minut 30 sek</gds-option><gds-option value="120">2 minuter</gds-option><gds-option value="180">3 minuter</gds-option><gds-option value="240">4 minuter</gds-option><gds-option value="300">5 minuter</gds-option><gds-option value="unlimited">Obegränsad tid</gds-option><gds-option value="custom">Egen tid…</gds-option></gds-dropdown><div id="customTime" class="field hidden-screen"><gds-input id="customMinutes" type="number" min="1" max="10" step="any" value="2" label="Minuter (1–10)" size="large"></gds-input></div></div><div class="field"><gds-dropdown id="roundLimit" label="Antal rundor" size="medium" width="100%" value="5" data-initial="5"><gds-option value="1">1 runda</gds-option><gds-option value="2">2 rundor</gds-option><gds-option value="3">3 rundor</gds-option><gds-option value="5">5 rundor</gds-option><gds-option value="10">10 rundor</gds-option><gds-option value="infinite">Oändligt</gds-option><gds-option value="custom">Eget antal…</gds-option></gds-dropdown><div id="customRoundField" class="field hidden-screen"><gds-input id="customRounds" type="number" min="1" step="1" value="5" label="Rundor (minst 1)" size="large"></gds-input></div></div><div class="field"><gds-dropdown id="passes" label="Pass per omgång" size="medium" width="100%" value="infinite" data-initial="infinite"><gds-option value="0">Ingen</gds-option><gds-option value="1">1 pass</gds-option><gds-option value="3">3 pass</gds-option><gds-option value="infinite">Oändligt</gds-option><gds-option value="custom">Eget antal…</gds-option></gds-dropdown><div id="customPassField" class="field hidden-screen"><gds-input id="customPasses" type="number" min="0" step="1" value="5" label="Antal pass" size="large"></gds-input></div></div><div class="field"><gds-dropdown id="difficulty" label="Svårighetsgrad" size="medium" width="100%" value="mixed" data-initial="mixed"><gds-option value="mixed">Blandad</gds-option><gds-option value="easy">Lätt</gds-option><gds-option value="medium">Medel</gds-option><gds-option value="hard">Utmanande</gds-option></gds-dropdown></div><div class="field"><gds-dropdown id="thieves" label="Tjuvbrickor" size="medium" width="100%" value="on" data-initial="on"><gds-option value="on">Aktiverade</gds-option><gds-option value="off">Avstängda</gds-option></gds-dropdown></div><div class="field"><gds-dropdown id="timerSound" label="Ljud" size="medium" width="100%" value="on" data-initial="on"><gds-option value="on">På</gds-option><gds-option value="off">Av</gds-option></gds-dropdown></div><div class="field"><gds-dropdown id="appearance" label="Utseende" size="medium" width="100%" value="system" data-initial="system"><gds-option value="system">System</gds-option><gds-option value="light">Ljust</gds-option><gds-option value="dark">Mörkt</gds-option></gds-dropdown></div><div class="field reset-field"><gds-button id="resetSettings" type="button" rank="outlined" size="medium" aria-label="Återställ spelregler till standardvärden" wrapped><gds-icon-arrow-rotate-counter-clockwise slot="lead" size="s" aria-hidden="true"></gds-icon-arrow-rotate-counter-clockwise>Återställ</gds-button></div></gds-grid>
+<section class="setup-bank" aria-labelledby="bankHeading">
+<h3 class="setup-disclosure-heading" id="bankHeading"><gds-button id="toggleBank" class="setup-disclosure" type="button" rank="tertiary" size="medium" aria-expanded="false" aria-controls="bankPanel" wrapped><span class="setup-disclosure-copy"><span class="setup-disclosure-title">Kändisbank</span></span><gds-icon-chevron-bottom size="m" aria-hidden="true"></gds-icon-chevron-bottom></gds-button></h3>
+<div id="bankPanel" class="hidden-screen"><gds-flex class="addrow"><gds-input id="customCelebrity" autocapitalize="sentences" maxlength="60" label="Lägg till ett namn" size="large" enterkeyhint="done"></gds-input><gds-button id="addCelebrity" size="medium" type="button" rank="primary" variant="neutral" wrapped="">Lägg till</gds-button></gds-flex><p id="celebrityFeedback" class="inline-feedback" role="status" aria-live="polite"></p><gds-button id="toggleCustomCelebrities" type="button" aria-expanded="false" aria-controls="customCelebrityPanel" style="margin-top:12px;width:100%" size="medium" rank="outlined" wrapped="">Tillagda ord (0)</gds-button><div id="customCelebrityPanel" class="hidden-screen"><gds-flex id="customCelebrities" class="player-list"></gds-flex><gds-button id="clearCustomCelebrities" class="hidden-screen" type="button" rank="outlined" variant="negative" size="medium" wrapped><gds-icon-trash-can slot="lead" size="s" aria-hidden="true"></gds-icon-trash-can>Ta bort alla tillagda ord</gds-button></div><p class="hint">Egna namn blandas in i spelets kändisbank.</p></div></section>
+</div></gds-card>
+<div class="setup-actions"><gds-button id="resumeSaved" class="secondary hidden-screen" size="medium" type="button" rank="outlined" wrapped="">Återuppta sparat spel</gds-button><gds-button id="startGame" size="large" type="button" variant="brand" rank="primary" wrapped="">Starta spelet</gds-button>
+<div class="setup-help-actions"><gds-button id="startTrial" size="medium" type="button" rank="tertiary" wrapped><gds-icon-play slot="lead" size="m" aria-hidden="true"></gds-icon-play>Testa en provrunda</gds-button><gds-button id="showRules" size="medium" type="button" rank="tertiary" wrapped>Så fungerar spelet</gds-button></div>
+</div>
+<div class="hidden-screen" id="setupRulesSource">
+<p id="heroCopy">Beskriv kändisen. Var först med rätt svar. Samla individuella poäng.</p>
+<p id="rulesHint" class="hint">Tiden och passinställningen gäller för varje spelares tur. En runda är klar när alla har förklarat en gång. Spelet avslutas efter valt antal rundor, eller manuellt om ni vill sluta tidigare. Första förklararen lottas; därefter följer turerna spelarlistans ordning.</p><div id="individualRules"><div class="rule"><b>+1 poäng</b> endast till den första personen som gissar rätt på varje kändis.</div><div class="rule"><b>Förklararen får inga poäng för kändisar</b> under sin egen tur.</div><div class="rule"><b>Tjuvbricka:</b> dyker upp oförutsägbart utan fast antal eller synligt mönster. Efter sin omgång får den aktiva spelaren stjäla 1 poäng per tjuvbricka från andra spelare. Om ingen har poäng att stjäla sparas brickan automatiskt till nästa egna tur. Kvarvarande brickor hanteras även innan slutresultatet.</div><div class="rule"><b>Pass:</b> kändisen läggs tillbaka i högen och kan dyka upp igen senare. Passade namn kan återkomma för andra spelare; övriga använda namn gör det inte.</div></div><div id="teamRules" class="hidden-screen"><div class="rule"><b>+1 poäng</b> till det aktiva laget för varje rätt gissad kändis.</div><div class="rule">En lagmedlem förklarar utan att säga namnet. Övriga i det aktiva laget gissar.</div><div class="rule"><b>Tjuvbricka:</b> efter omgången stjäl laget 1 poäng per tjuvbricka från andra lag. Om inget annat lag har poäng sparas brickan automatiskt till nästa egna tur. Kvarvarande brickor hanteras även innan slutresultatet.</div><div class="rule"><b>Pass:</b> passade namn kan återkomma för andra lag; övriga använda namn gör det inte.</div></div>
+</div>
 </section>
 <section id="game" class="hidden-screen" aria-labelledby="gameHeading"><h1 id="gameHeading" class="sr-only">Pågående spel</h1><div id="gameStatus" class="sr-only" role="status" aria-atomic="true"></div>
 <gds-card class="panel play-panel" variant="neutral-02-outlined" padding="s" border-radius="s"><div class="play-layout"><div class="play-left">
@@ -656,7 +714,7 @@ function validateSettings(trial=false){
  if(pass==='custom'){const v=$('customPasses').value;checks.push(['customPasses',v!==''&&Number.isSafeInteger(Number(v))&&Number(v)>=0,'Ange ett helt antal pass, minst 0.'])}
  let first;
  for(const [id,valid,msg] of checks){setFieldError(id,valid?'':msg);if(!valid&&!first)first=id}
- if(first){$(first).scrollIntoView({block:'center'});focusControl(first);return false}
+ if(first){setSetupDisclosure('toggleSettings','settingsPanel',true);$(first).scrollIntoView({block:'center'});focusControl(first);return false}
  return true;
 }
 function clearNotice(){ $('appNotice').classList.add('hidden-screen');setText($('toast'),'') }
@@ -729,13 +787,13 @@ function renderScores(){
 function confirmEnd(){const wasRunning=running;stopClock();let root=$('modalRoot');root.innerHTML=`<gds-dialog open closedby="none" width="min(94vw,440px)" heading="Avsluta spelet"><gds-flex slot="dialog" class="modal"><div class="eyebrow">AVSLUTA SPELET</div><h2>Vill du avsluta hela spelet?</h2><p>Spelet avslutas. Eventuella sparade tjuvbrickor hanteras innan slutresultatet visas. Detta går inte att ångra.</p><div class="actions"><gds-button class="danger" id="confirmEnd" rank="primary" variant="negative" size="large" wrapped>Ja, avsluta spelet</gds-button><gds-button class="secondary" id="cancelEnd" rank="outlined" variant="neutral" size="large" wrapped>Fortsätt spela</gds-button></div></gds-flex></gds-dialog>`;$('confirmEnd').onclick=()=>{root.innerHTML='';resolveThieves(finishGame)};$('cancelEnd').onclick=()=>{root.innerHTML='';if(wasRunning){paused=true;startClock()}else{updateTimer();updateControls()}focusControl('endGame')}}
 function finishGame(){stopClock();let sorted=[...players].sort((a,b)=>scores[b]-scores[a]);show('result');$('finalScores').innerHTML=sorted.map((p,i)=>`<div class="scoreline"><b>${i+1}. ${esc(p)}</b><span class="score">${scores[p]} p</span></div>`).join('');let top=scores[sorted[0]],winners=sorted.filter(p=>scores[p]===top);$('winnerText').innerHTML=top===0?'<p>Ingen poäng utdelad den här gången.</p>':`<div class="eyebrow">${winners.length>1?'DELADE VINNARE':'VINNARE'}</div><div class="winner">${winners.map(esc).join(', ')}</div><p>${top} poäng</p>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function escAttr(s){return esc(s)}
-const safeDialogIds=['cancelEnd','keepSaved','undoCancel','stay','cancelClearList','cancelResetAll'];
+const safeDialogIds=['cancelEnd','keepSaved','undoCancel','stay','cancelClearList','cancelResetAll','closeRules'];
 function modalSafeAction(){return safeDialogIds.map(id=>$(id)).find(Boolean)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modalRoot').children.length){const safe=modalSafeAction();if(safe){e.preventDefault();e.stopImmediatePropagation();safe.click()}}},true);
 $('modalRoot').addEventListener('gds-ui-state',e=>{if(e.target.tagName==='GDS-DIALOG'&&['click-outside','escape','btn-close','cancel','native-close'].includes(e.detail?.reason))e.preventDefault()});
 new MutationObserver(()=>{const dialog=$('modalRoot').querySelector('gds-dialog');if(!dialog)return;const safe=modalSafeAction();if(safe){safe.setAttribute('autofocus','');focusControl(safe,{force:true})}else{const first=dialog.querySelector('gds-button:not([disabled])');if(first)focusControl(first,{force:true})}}).observe($('modalRoot'),{childList:true});
 
-renderCustomCelebrities();$('toggleCustomCelebrities').onclick=()=>{let hidden=$('customCelebrityPanel').classList.toggle('hidden-screen');$('toggleCustomCelebrities').setAttribute('aria-expanded',String(!hidden))};$('customCelebrity').addEventListener('input',()=>{inlineFeedback('celebrityFeedback');setFieldError('customCelebrity')});$('playerName').addEventListener('input',()=>{inlineFeedback('playerFeedback');setFieldError('playerName')});for(const id of ['customMinutes','customRounds','customPasses'])$(id).addEventListener('input',()=>setFieldError(id));$('addCelebrity').onclick=addCelebrity;$('customCelebrity').addEventListener('keydown',e=>{if(e.key==='Enter')addCelebrity()});$('addPlayer').onclick=addPlayer;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});$('duration').onchange=()=>{$('customTime').classList.toggle('hidden-screen',$('duration').value!=='custom');setFieldError('customMinutes')};$('startGame').onclick=startGame;$('startCard').onclick=()=>{if(readyForStart())startClock()};$('startTimer').onclick=startClock;$('pauseTimer').onclick=pauseClock;$('passBtn').onclick=passCard;$('nextWord').onclick=()=>{if(!showingThief||!running||turnEnded||performance.now()>=deadline)return;showingThief=false;nextCard(true);if(!showingThief)focusGameAction()};$('finishTurn').onclick=()=>endTurn(false);$('endGame').onclick=confirmEnd;$('newGame').onclick=()=>{stopClock();show('setup')};$('sameGame').onclick=()=>{stopClock();show('setup');startGame()};
+renderCustomCelebrities();$('toggleCustomCelebrities').onclick=()=>{let hidden=$('customCelebrityPanel').classList.toggle('hidden-screen');$('toggleCustomCelebrities').setAttribute('aria-expanded',String(!hidden))};$('customCelebrity').addEventListener('input',()=>{inlineFeedback('celebrityFeedback');setFieldError('customCelebrity')});$('playerName').addEventListener('input',()=>{inlineFeedback('playerFeedback');setFieldError('playerName')});for(const id of ['customMinutes','customRounds','customPasses'])$(id).addEventListener('input',()=>setFieldError(id));$('addCelebrity').onclick=addCelebrity;$('customCelebrity').addEventListener('keydown',e=>{if(e.key==='Enter')addCelebrity()});$('addPlayer').onclick=addPlayer;$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer()});$('duration').onchange=()=>{$('customTime').classList.toggle('hidden-screen',$('duration').value!=='custom');setFieldError('customMinutes');updateSettingsSummary()};$('startGame').onclick=startGame;$('startCard').onclick=()=>{if(readyForStart())startClock()};$('startTimer').onclick=startClock;$('pauseTimer').onclick=pauseClock;$('passBtn').onclick=passCard;$('nextWord').onclick=()=>{if(!showingThief||!running||turnEnded||performance.now()>=deadline)return;showingThief=false;nextCard(true);if(!showingThief)focusGameAction()};$('finishTurn').onclick=()=>endTurn(false);$('endGame').onclick=confirmEnd;$('newGame').onclick=()=>{stopClock();show('setup')};$('sameGame').onclick=()=>{stopClock();show('setup');startGame()};
 
 function restoreDefaultSettings(){
   const rules=$('setup').querySelector('.setup-rules');
@@ -746,7 +804,7 @@ function restoreDefaultSettings(){
   for(const [id,value] of [['customMinutes','2'],['customRounds','5'],['customPasses','5']]){
     $(id).value=value;setFieldError(id);
   }
-  announce('Spelreglerna har återställts till standardvärden.','formStatus');
+  updateSettingsSummary();announce('Spelreglerna har återställts till standardvärden.','formStatus');
 }
 function confirmClearList(isPlayers){
   if(gameActive||!(isPlayers?players.length:customPeople.length)||$('modalRoot').children.length)return;
@@ -838,7 +896,7 @@ function resumeGame(){try{const a=JSON.parse(localStorage.getItem(SAVE_KEY));if(
 finishGame=function(){originalFinishGame();announce((lastTheftAnnouncement?lastTheftAnnouncement+' ':'')+'Spelet är avslutat. Slutresultat visas.','resultStatus');lastTheftAnnouncement='';gameActive=false;finalizing=false;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(CLOCK_SAVE_KEY)}catch(e){}clockSaveId=null;$('resumeSaved').classList.add('hidden-screen');syncWake();const metrics=[['Flest rätta gissningar','score','winner'],['Bästa förklararen','score','explainer'],['Passade mest','pass','explainer'],['Flest tjuvbrickor','thiefDraw','player'],['Förlorat flest poäng till tjuvar','thief','from']];const totals=metrics.map(()=>new Map());for(const h of history){for(let i=0;i<metrics.length;i++){const [,type,key]=metrics[i];if(h.type===type){const name=h[key],map=totals[i];map.set(name,(map.get(name)||0)+1)}}}$('finalStats').innerHTML='<h2 class="section-title">Spelstatistik</h2>'+metrics.map(([label],i)=>{let counts=players.map(p=>[p,totals[i].get(p)||0]);let max=Math.max(...counts.map(x=>x[1]));return `<div class="scoreline"><span>${label}<br><span class="mini">${max?counts.filter(x=>x[1]===max).map(x=>esc(x[0])).join(', '):'Ingen'}</span></span><b>${max}</b></div>`}).join('')};
 confirmEnd=function(){originalConfirmEnd();queueSaveGame();const b=$('confirmEnd');if(b){const fn=b.onclick;b.onclick=()=>{finalizing=true;queueSaveGame();fn()}}};
 const originalResolve=resolveThieves;resolveThieves=function(done){originalResolve(done);queueSaveGame()};
-$('startGame').onclick=startGame;$('endGame').onclick=confirmEnd;$('resumeSaved').onclick=resumeGame;$('roundLimit').onchange=()=>{$('customRoundField').classList.toggle('hidden-screen',$('roundLimit').value!=='custom');setFieldError('customRounds')};$('passes').onchange=()=>{$('customPassField').classList.toggle('hidden-screen',$('passes').value!=='custom');setFieldError('customPasses')};
+$('startGame').onclick=startGame;$('endGame').onclick=confirmEnd;$('resumeSaved').onclick=resumeGame;$('roundLimit').onchange=()=>{$('customRoundField').classList.toggle('hidden-screen',$('roundLimit').value!=='custom');setFieldError('customRounds');updateSettingsSummary()};$('passes').onchange=()=>{$('customPassField').classList.toggle('hidden-screen',$('passes').value!=='custom');setFieldError('customPasses');updateSettingsSummary()};
 try{$('resumeSaved').classList.toggle('hidden-screen',!localStorage.getItem(SAVE_KEY))}catch(e){}
 document.addEventListener('visibilitychange',()=>{saveGame();syncWake()});window.addEventListener('pagehide',saveGame);
 /* v17: explicit turn phases, team setup and reversible card actions. */
@@ -947,7 +1005,7 @@ function resetAllSetup(){
   $('teamCount').value='2';setFieldError('teamCount');
   for(const id of ['playerFeedback','randomFeedback','celebrityFeedback','teamFeedback'])inlineFeedback(id);
   $('customCelebrityPanel').classList.add('hidden-screen');$('toggleCustomCelebrities').setAttribute('aria-expanded','false');
-  restoreDefaultSettings();renderPlayers();renderRandomRoster();renderTeamSetup();renderCustomCelebrities();selectMode('individual');
+  restoreDefaultSettings();renderPlayers();renderRandomRoster();renderTeamSetup();renderCustomCelebrities();selectMode('individual');setSetupDisclosure('toggleBank','bankPanel',false);setSetupDisclosure('toggleSettings','settingsPanel',false);
   $('resumeSaved').classList.toggle('hidden-screen',!hasSaved());
   clearNotice();announce('Alla inställningar har återställts.','formStatus');window.scrollTo(0,0);focusControl('resetAll');
  };
@@ -1043,6 +1101,34 @@ resumeGame=function(){try{const a=JSON.parse(localStorage.getItem(SAVE_KEY));if(
 $('startGame').onclick=startGame;$('startTrial').onclick=startTrial;$('endTrial').onclick=finishTrial;$('resumeSaved').onclick=resumeGame;$('endGame').onclick=confirmEnd;$('finishTurn').onclick=()=>endTurn(false);$('addCelebrity').onclick=addCelebrity;$('passBtn').onclick=UIAction(pass);$('nextWord').onclick=UIAction(()=>{if(showingThief){showingThief=false;nextCard();focusGameAction()}});$('newGame').onclick=()=>{stopClock();show('setup');selectMode(setupMode)};$('sameGame').onclick=()=>{stopClock();show('setup');selectMode(setupMode);startGame()};
 selectMode('individual');
 
+function setSetupDisclosure(buttonId,panelId,open){
+ const button=$(buttonId),panel=$(panelId);
+ panel.classList.toggle('hidden-screen',!open);button.setAttribute('aria-expanded',String(open));
+}
+function updateSettingsSummary(){
+ const number=n=>Number(n).toLocaleString('sv-SE',{maximumFractionDigits:2});
+ const val=(id,fallback)=>$(id).value??fallback;
+ const dur=val('duration','120'),r=val('roundLimit','5'),p=val('passes','infinite');
+ const t=dur==='custom'?Number(val('customMinutes','')):Number(dur)/60;
+ const time=dur==='unlimited'?'Obegränsad tid':dur==='30'?'30 sekunder':dur==='90'?'1 min 30 sek':Number.isFinite(t)&&t>0?number(t)+(t===1?' minut':' minuter'):'Egen tid';
+ const rounds=r==='custom'?Number(val('customRounds','')):Number(r);
+ const pass=p==='custom'?Number(val('customPasses','')):Number(p);
+ const roundLabel=r==='infinite'?'Oändliga rundor':Number.isSafeInteger(rounds)&&rounds>=1?number(rounds)+(rounds===1?' runda':' rundor'):'Eget antal rundor';
+ const passLabel=p==='infinite'?'Oändliga pass':Number.isSafeInteger(pass)&&pass>=0?(pass===0?'Inga pass':number(pass)+' pass'):'Eget antal pass';
+ setText($('settingsSummary'),[time,roundLabel,passLabel].join(' · '));
+}
+$('toggleSettings').onclick=()=>setSetupDisclosure('toggleSettings','settingsPanel',$('toggleSettings').getAttribute('aria-expanded')!=='true');
+$('toggleBank').onclick=()=>setSetupDisclosure('toggleBank','bankPanel',$('toggleBank').getAttribute('aria-expanded')!=='true');
+for(const id of ['customMinutes','customRounds','customPasses'])$(id).addEventListener('input',updateSettingsSummary);
+$('showRules').onclick=()=>{
+ if($('modalRoot').children.length)return;
+ const root=$('modalRoot');
+ const rules=$(setupMode==='team'?'teamRules':'individualRules').innerHTML;
+ root.innerHTML=`<gds-dialog open closedby="none" width="min(94vw,480px)" heading="Så fungerar spelet"><gds-flex slot="dialog" class="modal rules-help"><h2>Så fungerar spelet</h2><p>Beskriv kändisen utan att säga själva namnet. ${setupMode==='team'?'Lagkamraterna gissar.':'Övriga spelare gissar.'}</p><div>${rules}</div><p class="hint">${esc($('rulesHint').textContent)}</p><gds-button id="closeRules" type="button" rank="primary" size="large" wrapped>Stäng</gds-button></gds-flex></gds-dialog>`;
+ $('closeRules').onclick=()=>{root.replaceChildren();focusControl('showRules')};
+};
+updateSettingsSummary();
+
 </script><script>
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const updateSetupKey='mao_gds_update_setup';
@@ -1119,6 +1205,6 @@ document.addEventListener('DOMContentLoaded', async ()=>{
     const e=document.getElementById(id);
     e.charCounterCallback=()=>[e.maxlength-(e.value||'').length,false];
   }
-  window.restoreUpdateSetup?.();
+  window.restoreUpdateSetup?.();updateSettingsSummary();
 });
 </script></body></html>
