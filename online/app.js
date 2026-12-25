@@ -39,7 +39,16 @@ const input=(id,label,placeholder='',type='text')=>'<label>'+label+'<input id="'
 const select=(id,label,options)=>'<label>'+label+'<select id="'+id+'">'+options.map(([v,t,selected])=>'<option value="'+v+'" '+(selected?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
 const report=s=>status.textContent=s;
 function home(){renderedGame=-1;delete screen.dataset.phase;closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);clearTimeout(feedbackTimer);feedbackSeen=null;feedbackUntil=0;sessionGeneration++;state=null;syncWake();shown=-1;setView('home');screen.innerHTML='<h2>Flera telefoner</h2>'+btn('Skapa spel','setup','brand')+'<p class="hint">Varje deltagare använder sin telefon och ansluter med samma spelkod. Internet krävs.</p>'+btn('Så fungerar spelet','rules','text-button')}
-function setup(){sessionGeneration++;setView('setup');screen.innerHTML='<h2>Skapa spel</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[240,'4 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[2,'2 rundor'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel'],['hard','Utmanande']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'</div>'+btn('Skapa spelkod','create','brand')+btn('Så fungerar spelet','rules','text-button');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
+function setup(){sessionGeneration++;setView('setup');screen.innerHTML='<h2>Skapa spel</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[240,'4 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[2,'2 rundor'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel'],['hard','Utmanande']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'<div class="reset-field"><button type="button" class="secondary reset-settings" data-action="resetSettings" aria-label="Återställ spelregler till standardvärden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 6.7M3 5v6h6"/></svg>Återställ</button></div></div>'+btn('Skapa spelkod','create','brand')+btn('Så fungerar spelet','rules','text-button');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
+function resetSettings(){
+ if(view!=='setup')return;
+ for(const id of ['mode','teams','seconds','rounds','passes','difficulty','thieves']){
+  const field=$(id);const index=Array.from(field.options).findIndex(option=>option.defaultSelected);
+  field.selectedIndex=index<0?0:index;
+ }
+ $('mode').dispatchEvent(new Event('change',{bubbles:true}));
+ report('Spelreglerna har återställts till standardvärden.');
+}
 function joinForm(code=''){sessionGeneration++;setView('join');screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000"></label>'+btn('Anslut','join','brand')+btn('Så fungerar spelet','rules','text-button');$('code').value=/^\d{6}$/.test(code)?code:''}
 const isGone=p=>p?.removed===true;
 const isOnline=p=>p?.connected!==false&&!isGone(p);
@@ -162,8 +171,8 @@ async function request(msg){
  return out;
 }
 async function action(type,target,button){
- if(busy)return;busy=true;report('');const networkAction=!['home','setup','joinForm','share','rules'].includes(type);if(networkAction&&button){button.setAttribute('aria-busy','true');button.classList.add('pending')}try{
-  if(type==='rules'){openOnlineRules(button);return}if(type==='home'){home();return}if(type==='setup'){setup();return}if(type==='joinForm'){joinForm();return}
+ if(busy)return;busy=true;report('');const networkAction=!['home','setup','joinForm','share','rules','resetSettings'].includes(type);if(networkAction&&button){button.setAttribute('aria-busy','true');button.classList.add('pending')}try{
+  if(type==='resetSettings'){resetSettings();return}if(type==='rules'){openOnlineRules(button);return}if(type==='home'){home();return}if(type==='setup'){setup();return}if(type==='joinForm'){joinForm();return}
   if(type==='share'){
    const url=new URL('./',location.href);url.searchParams.set('mao-update-check','1');url.searchParams.set('code',state.code);
    const data={title:'Beskriv kändisen',text:'Anslut till spelet med kod '+state.code,url:url.href};

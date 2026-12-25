@@ -137,3 +137,8 @@ button:disabled,button.secondary:disabled,button.brand:disabled{background:var(-
 :root[data-theme=dark] .word.thief-word{color:#ffcb83}
 .thief-word svg{width:26px;height:26px}
 .thief-word small{font-size:15px;line-height:1.4;color:var(--text);font-weight:400}
+
+/* Same settings reset placement as the single-phone form. */
+.reset-field{display:flex;align-items:flex-end;min-width:0}
+.reset-settings{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding-inline:10px}
+.reset-settings svg{width:18px;height:18px;flex-shrink:0}
