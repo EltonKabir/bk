@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'bk-gds-pwa-' + encodeURIComponent(new URL(self.registration.scope).pathname) + '-';
-const CACHE = CACHE_PREFIX + '45';
-const ASSETS = ['./index.html', './green-core.js?v=39', './manifest.webmanifest?v=40', './theme.js?v=40', './icon-192.png?v=32', './icon-512.png?v=32', './apple-touch-icon.png?v=32', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = CACHE_PREFIX + '46';
+const ASSETS = ['./index.html', './shell.css?v=46', './rules.js?v=46', './green-core.js?v=39', './manifest.webmanifest?v=40', './theme.js?v=40', './icon-192.png?v=32', './icon-512.png?v=32', './apple-touch-icon.png?v=32', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
@@ -24,7 +24,7 @@ self.addEventListener('fetch', event => {
         const response=await fetch(request,{cache:'no-store'});
         if(!response.ok)throw new Error('Navigation unavailable');
         const cache=await caches.open(CACHE);
-        await cache.put('./index.html',response.clone()).catch(()=>{});
+        await cache.put('./index.html', './shell.css?v=46', './rules.js?v=46',response.clone()).catch(()=>{});
         return response;
       } catch(_) {
         const cache = await caches.open(CACHE);
