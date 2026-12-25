@@ -19,7 +19,7 @@ export function create(name,settings,bank,now=Date.now()){
  const list=[...new Map(bank.filter(x=>typeof x==='string'&&clean(x)).map(x=>[key(x),clean(x)])).values()].slice(0,4000);
  if(list.length<10)fail('Kändisbanken är för liten.');
  const host={id:uid(),token:makeToken(),name,team:0,passes:0,correct:0,explained:0,stolen:0,lost:0,thieves:0};
- return {host:host.id,players:[host],settings:{mode,seconds:integer(settings.seconds,0,600,120),rounds:integer(settings.rounds,0,100,5),passes:integer(settings.passes,-1,100,-1),thieves:settings.thieves!==false,teams:integer(settings.teams,2,12,2)},phase:'lobby',deck:shuffle(list),used:[],passed:[],scores:{},order:[],turn:0,card:null,buzz:null,blocked:[],deadline:null,remaining:0,saved:{},undo:null,expires:now+12*3600000,created:now,activity:now,version:0};
+ return {channel:'bk-'+uid(),host:host.id,players:[host],settings:{mode,seconds:integer(settings.seconds,0,600,120),rounds:integer(settings.rounds,0,100,5),passes:integer(settings.passes,-1,100,-1),thieves:settings.thieves!==false,teams:integer(settings.teams,2,12,2)},phase:'lobby',deck:shuffle(list),used:[],passed:[],scores:{},order:[],turn:0,card:null,buzz:null,blocked:[],deadline:null,remaining:0,saved:{},undo:null,expires:now+12*3600000,created:now,activity:now,version:0};
 }
 export function authenticate(s,token){return s.players.find(p=>p.token===token)}
 export function join(s,name,now=Date.now()){
@@ -94,5 +94,5 @@ export function command(s,token,m,now=Date.now()){
 }
 export function view(s,p,code,now=Date.now()){
  const active=explaining(s),you=person(s,p.id);const role=active?.id===you.id?'explainer':'guesser';const roundSize=s.settings.mode==='team'?s.settings.teams:s.players.length;
- return {code,you:you.id,host:s.host===you.id,settings:s.settings,phase:s.phase,version:s.version,players:s.players.map(({token,...x})=>x),scores:s.scores,saved:s.saved,active:active?.id??null,role,round:Math.floor(s.turn/roundSize)+1,card:s.card?{id:s.card.id,thief:role==='explainer'&&!!s.card.thief,name:role==='explainer'?s.card.name:undefined}:null,buzz:s.buzz,canBuzz:s.phase==='play'&&!!s.card&&!s.card.thief&&!s.buzz&&!s.blocked.includes(you.id)&&active&&elig(s,you),eligible:active?s.players.filter(q=>elig(s,q)).map(q=>q.id):[],deadline:s.deadline,remaining:s.remaining,serverNow:now,passesLeft:s.passesLeft,canUndo:role==='explainer'&&!!s.undo};
+ return {code,channel:s.channel,you:you.id,host:s.host===you.id,settings:s.settings,phase:s.phase,version:s.version,players:s.players.map(({token,...x})=>x),scores:s.scores,saved:s.saved,active:active?.id??null,role,round:Math.floor(s.turn/roundSize)+1,card:s.card?{id:s.card.id,thief:role==='explainer'&&!!s.card.thief,name:role==='explainer'?s.card.name:undefined}:null,buzz:s.buzz,canBuzz:s.phase==='play'&&!!s.card&&!s.card.thief&&!s.buzz&&!s.blocked.includes(you.id)&&active&&elig(s,you),eligible:active?s.players.filter(q=>elig(s,q)).map(q=>q.id):[],deadline:s.deadline,remaining:s.remaining,serverNow:now,passesLeft:s.passesLeft,canUndo:role==='explainer'&&!!s.undo};
 }

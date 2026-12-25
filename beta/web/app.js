@@ -4,12 +4,34 @@ const endpoint=window.BK_ENDPOINT||'/api';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let state=null,token=null,offset=0,busy=false,polling=false,online=true,shown=-1,sessionGeneration=0;
 const storage='bk_beta_session_v1';
+let socket=null,socketChannel=null,socketReady=false,heartbeat=null,reconnect=null,ref=1,signalPending=false,lastPoll=0,signalTimer=null;
+function closeSocket(){
+ clearTimeout(reconnect);clearInterval(heartbeat);clearTimeout(signalTimer);socketReady=false;socketChannel=null;
+ if(socket){socket.onclose=null;socket.close();socket=null}
+}
+function connectLive(){
+ if(!window.BK_REALTIME_URL||!state?.channel||state.phase==='finished'){closeSocket();return}
+ if(socketChannel===state.channel&&socket)return;
+ closeSocket();socketChannel=state.channel;
+ const ws=new WebSocket(window.BK_REALTIME_URL);socket=ws;const topic='realtime:'+state.channel;
+ const send=(event,payload,top=topic,join_ref='1')=>{if(ws.readyState===1)ws.send(JSON.stringify({topic:top,event,payload,ref:String(ref++),join_ref}))};
+ const reconnectLater=()=>{if(socket!==ws)return;clearInterval(heartbeat);socket=null;socketReady=false;reconnect=setTimeout(connectLive,1500)};
+ ws.onopen=()=>{ref=1;send('phx_join',{config:{broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[],private:false}});heartbeat=setInterval(()=>send('heartbeat',{},'phoenix',null),25000)};
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m.topic!==topic)return;
+  if(m.event==='phx_reply'&&m.ref==='1'){socketReady=m.payload.status==='ok';if(!socketReady)ws.close();else requestSignal()}
+  if(m.event==='broadcast'&&m.payload?.event==='changed')requestSignal();
+  if(m.event==='phx_error'||m.event==='phx_close')ws.close();
+ };
+ ws.onerror=()=>ws.close();ws.onclose=reconnectLater;
+}
+function requestSignal(){signalPending=true;clearTimeout(signalTimer);signalTimer=setTimeout(()=>sync(true),Math.max(0,200-(Date.now()-lastPoll)))}
+
 try{document.body.dataset.theme=localStorage.getItem('mao_gds_appearance')==='dark'?'dark':localStorage.getItem('mao_gds_appearance')==='light'?'light':''}catch{}
 const btn=(label,action,cl='',attrs='')=>'<button type="button" class="'+cl+'" data-action="'+action+'" '+attrs+'>'+esc(label)+'</button>';
 const input=(id,label,placeholder='',type='text')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" maxlength="40" autocapitalize="words"></label>';
 const select=(id,label,options)=>'<label>'+label+'<select id="'+id+'">'+options.map(([v,t,selected])=>'<option value="'+v+'" '+(selected?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
 const report=s=>status.textContent=s;
-function home(){sessionGeneration++;state=null;shown=-1;screen.innerHTML='<h2>Hur vill ni spela?</h2>'+btn('En telefon','single','secondary')+btn('Skapa spel med flera telefoner','setup','brand')+btn('Anslut med spelkod','joinForm','secondary')+'<p class="hint">Testversion. Det vanliga spelet påverkas inte.</p>'}
+function home(){closeSocket();sessionGeneration++;state=null;shown=-1;screen.innerHTML='<h2>Hur vill ni spela?</h2>'+btn('En telefon','single','secondary')+btn('Skapa spel med flera telefoner','setup','brand')+btn('Anslut med spelkod','joinForm','secondary')+'<p class="hint">Testversion. Det vanliga spelet påverkas inte.</p>'}
 function setup(){screen.innerHTML='<h2>Skapa session</h2>'+input('name','Ditt namn','Spelarens namn')+select('mode','Spelläge',[['individual','Individuellt',1],['team','Lagspel']])+'<div id="teamConfig" hidden>'+select('teams','Antal lag',Array.from({length:5},(_,i)=>[i+2,i+2]))+'</div><div class="grid">'+select('seconds','Tid per omgång',[[30,'30 sekunder'],[60,'1 minut'],[90,'1 min 30 sek'],[120,'2 minuter',1],[180,'3 minuter'],[300,'5 minuter'],[0,'Obegränsad']])+select('rounds','Antal rundor',[[1,'1 runda'],[3,'3 rundor'],[5,'5 rundor',1],[10,'10 rundor'],[0,'Oändligt']])+select('passes','Pass per omgång',[[-1,'Oändligt',1],[0,'Ingen'],[1,'1'],[3,'3']])+select('difficulty','Svårighetsgrad',[['mixed','Blandad',1],['easy','Lätt'],['medium','Medel']])+select('thieves','Tjuvbrickor',[['on','Aktiverade',1],['off','Avstängda']])+'</div>'+btn('Skapa spelkod','create','brand')+btn('Tillbaka','home','secondary');$('mode').onchange=()=>$('teamConfig').hidden=$('mode').value!=='team'}
 function joinForm(){screen.innerHTML='<h2>Anslut till spelet</h2>'+input('name','Ditt namn','Spelarens namn')+'<label>Spelkod<input id="code" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></label>'+btn('Anslut','join','brand')+btn('Tillbaka','home','secondary')}
 function player(id){return state.players.find(x=>x.id===id)}
@@ -53,14 +75,14 @@ async function request(msg){
  if(generation!==sessionGeneration)return out;
  const next=out.state;
  if(out.token)token=out.token;
- if(!state||next.code!==state.code||next.version>=state.version){offset=next.serverNow-(start+Date.now())/2;state=next;render()}
+ if(!state||next.code!==state.code||next.version>=state.version){offset=next.serverNow-(start+Date.now())/2;state=next;render();connectLive()}
  if(token)try{localStorage.setItem(storage,JSON.stringify({code:next.code,token}))}catch{}
  return out;
 }
 async function action(type,target){
  if(busy)return;busy=true;report('');try{
   if(type==='home'){home();return}if(type==='setup'){setup();return}if(type==='joinForm'){joinForm();return}
-  if(type==='single'){location.href='../';return}
+  if(type==='single'){location.href='https://eltonkabir.github.io/bk/';return}
   if(type==='leave'){if(state?.phase!=='finished'&&!confirm('Lämna spelet på den här telefonen?'))return;localStorage.removeItem(storage);token=null;home();return}
   if(type==='create'||type==='join'){
    const name=$('name').value;
@@ -70,15 +92,17 @@ async function action(type,target){
   if(type==='finish'&&!confirm('Avsluta hela spelet?'))return;
   if(type==='buzz'){screen.querySelector('[data-action=buzz]').disabled=true}
   await request({type,code:state.code,token,cardId:state.card?.id,player:type==='lastAward'?target:undefined,side:type==='steal'?target:undefined});
- }catch(e){report(e.message);shown=-1;if(state)render()}finally{busy=false}
+ }catch(e){report(e.message);shown=-1;if(state)render()}finally{busy=false;if(signalPending)requestSignal()}
 }
 screen.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(b&&!b.disabled)action(b.dataset.action,b.dataset.target)});
 screen.addEventListener('change',async e=>{if(!e.target.dataset.player||busy)return;busy=true;try{await request({type:'team',code:state.code,token,player:e.target.dataset.player,team:Number(e.target.value)})}catch(err){report(err.message);shown=-1;render()}finally{busy=false}});
-async function sync(){
- if(!state||!token||busy||polling||state.phase==='finished')return;
- polling=true;try{await request({type:'sync',code:state.code,token});if(!online){report('Ansluten igen.');online=true}}catch(e){online=false;report('Anslutningen avbröts. Försöker återansluta…')}finally{polling=false}
+async function sync(force=false){
+ if(!state||!token||state.phase==='finished')return;
+ if(busy||polling){if(force)signalPending=true;return;}
+ const t=Date.now();if(!force&&!signalPending&&t-lastPoll<(socketReady?2500:500)&&!(state.deadline&&currentTime()<=0))return;
+ signalPending=false;lastPoll=t;polling=true;try{await request({type:'sync',code:state.code,token});if(!online){report('Ansluten igen.');online=true}}catch(e){online=false;report('Anslutningen avbröts. Försöker återansluta…')}finally{polling=false;if(signalPending)requestSignal()}
 }
-setInterval(sync,500);setInterval(clock,100);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>sync(),250);setInterval(clock,100);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync(true)});
 home();
 try{const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token){token=saved.token;request({type:'sync',...saved}).catch(()=>{token=null;localStorage.removeItem(storage);home()})}}catch{}
