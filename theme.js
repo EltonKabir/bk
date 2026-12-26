@@ -1,5 +1,5 @@
 (()=> {
-  const key='mao_gds_appearance',system=matchMedia('(prefers-color-scheme: dark)');
+  const key='bk_appearance',system=matchMedia('(prefers-color-scheme: dark)');
   const valid=v=>['system','light','dark'].includes(v)?v:'system';
   let preference='system';
   try{preference=valid(localStorage.getItem(key))}catch{}
@@ -11,7 +11,6 @@
     const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=t==='dark'?'#0a0b0b':'#f4f5f5';
     const b=document.getElementById('themeToggle');
     if(b){const label=t==='dark'?'Byt till ljust tema':'Byt till mörkt tema';b.setAttribute('aria-label',label);b.title=label}
-    const select=document.getElementById('appearance');if(select&&select.value!==preference)select.value=preference;
   }
   function change(v){preference=valid(v);try{localStorage.setItem(key,preference)}catch{}apply()}
   apply();
@@ -19,6 +18,5 @@
   addEventListener('storage',e=>{if(e.key===key){preference=valid(e.newValue);apply()}});
   document.addEventListener('DOMContentLoaded',()=>{
     apply();document.getElementById('themeToggle')?.addEventListener('click',()=>change(effective()==='dark'?'light':'dark'));
-    document.getElementById('appearance')?.addEventListener('change',e=>change(e.target.value));
   });
 })();

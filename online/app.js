@@ -4,7 +4,7 @@ const endpoint=window.BK_ENDPOINT||'/api';
 const params=new URLSearchParams(location.search),explicitJoin=params.get('join')==='1';
 const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 let state=null,token=null,offset=0,busy=false,polling=false,online=true,shown=-1,sessionGeneration=0,view='home',pollTimer=null,clockTimer=null,feedbackTimer=null,feedbackSeen=null,feedbackUntil=0;
-const storage='bk_beta_session_v1';
+const storage='bk_session_v1';
 let wakeLock=null,wakePending=false;
 async function syncWake(){if(!state||!['ready','play','paused','last','steal','summary'].includes(state.phase)||document.hidden){if(wakeLock){try{await wakeLock.release()}catch{}wakeLock=null}return}if(!navigator.wakeLock||wakeLock||wakePending)return;wakePending=true;try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{}finally{wakePending=false}}
 let socket=null,socketChannel=null,socketReady=false,heartbeat=null,reconnect=null,ref=1,signalPending=false,lastPoll=0,signalTimer=null;
@@ -205,7 +205,7 @@ async function action(type,target,button){
  if(busy)return;busy=true;report('');const networkAction=!['home','setup','joinForm','share','rules','resetSettings','resetAll','mode'].includes(type);if(networkAction&&button){button.setAttribute('aria-busy','true');button.classList.add('pending')}try{
   if(type==='mode'){if(view==='setup'){ $('mode').value=target;updateMode()}return}if(type==='resetSettings'){resetSettings();return}if(type==='resetAll'){if(view==='setup'&&await confirmAction('Återställ allt?','Ditt namn och alla inställningar för det nya spelet återställs. Det valda temat och eventuella andra sparade spel påverkas inte.','Återställ allt',true))resetSettings(true);return}if(type==='rules'){openOnlineRules(button);return}if(type==='home'){home();return}if(type==='setup'){setup();return}if(type==='joinForm'){joinForm();return}
   if(type==='share'){
-   const url=new URL('./',location.href);url.searchParams.set('mao-update-check','1');url.searchParams.set('code',state.code);
+   const url=new URL('./',location.href);url.searchParams.set('code',state.code);
    const data={title:'Beskriv kändisen',text:'Anslut till spelet med kod '+state.code,url:url.href};
    if(navigator.share){try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')throw e}}
    else if(navigator.clipboard){await navigator.clipboard.writeText(url.href);report('Spellänken har kopierats.','success')}

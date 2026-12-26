@@ -127,7 +127,7 @@ select{appearance:none;padding-inline:12px 36px;background-image:url("data:image
 #rulesDialog .rules-help{display:flex;flex-direction:column;overflow:hidden}
 #rulesDialog .rules-help-body{overflow-y:auto;min-height:0;overscroll-behavior:contain}
 #rulesDialog #onlineRulesClose{flex-shrink:0;width:100%}
-#rulesDialog h2:focus{outline:none}
+#rulesDialog h2:focus,#confirmDialog h2:focus{outline:none}
 @media(min-width:600px) and (min-height:601px){#screen{padding:24px;gap:20px}}
 @media(orientation:landscape) and (min-width:640px){#screen:has(.play-main){max-width:100%!important;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px}.turn-header{grid-column:1/-1}.play-side{border-left:1px solid var(--line);padding-left:16px}.score{border-top:0;padding-top:0}}
 @media(orientation:landscape) and (max-height:600px){#screen{padding:12px;gap:12px}.word,.start-card,.play-main>.answer:first-child{min-height:72px;padding:10px}.timer{font-size:36px}.play-main,.play-side{gap:8px}.score .row{padding-block:6px}.turn-header{padding-bottom:8px}}

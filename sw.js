@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'bk-gds-pwa-' + encodeURIComponent(new URL(self.registration.scope).pathname) + '-';
-const CACHE = CACHE_PREFIX + '50';
-const ASSETS = ['./index.html', './shell.css?v=50', './feedback.js?v=50', './rules.js?v=46', './green-core.js?v=39', './manifest.webmanifest?v=48', './theme.js?v=40', './favicon.png?v=48', './icon-512.png?v=48', './touch-icon.png?v=48', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = CACHE_PREFIX + '51';
+const ASSETS = ['./index.html', './shell.css?v=50', './feedback.js?v=50', './rules.js?v=46', './green-core.js?v=39', './manifest.webmanifest?v=48', './storage.js?v=51', './theme.js?v=51', './favicon.png?v=48', './icon-512.png?v=48', './touch-icon.png?v=48', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
@@ -14,7 +14,7 @@ self.addEventListener('fetch', event => {
   const scope = new URL(self.registration.scope);
   if (url.pathname !== scope.pathname && url.pathname !== scope.pathname + 'index.html' && request.mode === 'navigate') return;
   if (url.pathname.startsWith(scope.pathname + 'online/')) return;
-  if (url.searchParams.has('mao-update-check')) {
+  if (url.searchParams.has('bk-update-check') || url.searchParams.has('mao-update-check')) {
     event.respondWith(fetch(request,{cache:'no-cache'}));
     return;
   }
