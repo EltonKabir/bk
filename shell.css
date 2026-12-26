@@ -4,7 +4,7 @@ body{padding:0!important}
 body .bk-shell{--bk-gutter:12px;--bk-top:12px;--bk-bottom:32px;--bk-width:860px;--bk-gap:16px;box-sizing:border-box;width:100%;max-width:var(--bk-width)!important;margin:0 auto!important;padding:calc(var(--bk-top) + env(safe-area-inset-top)) max(var(--bk-gutter),env(safe-area-inset-right)) calc(var(--bk-bottom) + env(safe-area-inset-bottom)) max(var(--bk-gutter),env(safe-area-inset-left))!important}
 body .bk-header{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:minmax(44px,auto);align-items:center;gap:8px;justify-content:initial!important;margin:0 0 var(--bk-gap)!important;padding:0!important}
 body .bk-header .bk-title{grid-column:2;grid-row:1;display:grid;place-items:center;min-height:44px;width:100%;max-width:100%;padding:0;margin:0;text-align:center;font:600 clamp(17px,4.5vw,23px)/1.2 system-ui,-apple-system,sans-serif!important;letter-spacing:-.025em;text-transform:none;overflow-wrap:normal}
-body .bk-header .nav-icon{box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:0;border-radius:50%;padding:10px;background:transparent;color:inherit;grid-row:1;cursor:pointer;touch-action:manipulation}
+body .bk-header .nav-icon{box-sizing:border-box;display:grid;place-items:center;width:44px;height:44px;min-height:44px;border:0;border-radius:50%;padding:10px;background:transparent;color:inherit;grid-row:1;cursor:pointer;touch-action:pan-x pan-y}
 .bk-header #navBack{grid-column:1}.bk-header #themeToggle{grid-column:3}
 .bk-header .nav-icon svg{width:24px;height:24px}
 .bk-header .nav-icon:active{background:var(--gds-sys-color-l2-neutral-02,var(--field,#ddd))}
@@ -48,3 +48,7 @@ body .bk-header .hidden-screen{display:none!important}
 .bk-feedback-anchor{height:0;min-height:0;margin:0;padding:0;overflow:hidden}
 #screen .bk-feedback{margin:0}
 #setup .setup-actions .bk-feedback{margin:0}
+
+/* Allow panning and native input, but not pinch or double-tap zoom. */
+html,body,button,input,textarea,select,a,dialog,gds-button,gds-input,gds-dropdown,gds-option,gds-dialog{touch-action:pan-x pan-y}
+input,textarea,select{font-size:max(16px,1em)}

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="bk-version" content="51"><meta name="mao-version" content="51"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./storage.js?v=51"></script><script src="./theme.js?v=51"></script><script src="./green-core.js?v=39"></script>
+<meta charset="utf-8"><meta name="bk-version" content="52"><meta name="mao-version" content="52"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./storage.js?v=51"></script><script src="./theme.js?v=51"></script><script src="./green-core.js?v=39"></script>
 
 
 
@@ -14,20 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 
-<script>
-(function () {
-  const preventZoom = event => { if (event.cancelable) event.preventDefault(); };
-  for (const type of ['gesturestart','gesturechange','gestureend']) {
-    document.addEventListener(type, preventZoom, {passive:false});
-  }
-  for (const type of ['touchstart','touchmove']) {
-    document.addEventListener(type, event => {
-      if (event.touches.length > 1) preventZoom(event);
-    }, {passive:false});
-  }
-  document.addEventListener('dblclick', preventZoom, {passive:false});
-})();
-</script>
+<script src="./zoom-lock.js?v=52"></script>
 
 
 
@@ -122,7 +109,7 @@ gds-dropdown,gds-input{width:100%;min-width:0}
 .thief-target{width:100%}
 .thief-target span:first-child{min-width:0;overflow-wrap:anywhere}
 .hidden-screen{display:none!important}
-gds-button,gds-dropdown,gds-option{touch-action:manipulation}
+gds-button,gds-dropdown,gds-option{touch-action:pan-x pan-y}
 /* Keep the actual safe focus in dialogs, independently of its visual ring.
    Safari can treat script focus after a touch as :focus-visible. Use our
    input modality for button decoration; leave text field focus untouched. */
@@ -401,7 +388,7 @@ body[data-screen="setup"] .top{justify-content:center;margin:0 0 2px}
 #staticBrand{font-size:clamp(16px,4vw,20px)}
 #navBack{grid-column:1;grid-row:1}
 #themeToggle{grid-column:3;grid-row:1}
-.nav-icon{display:inline-grid;place-items:center;background:transparent;color:inherit;border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer;touch-action:manipulation}
+.nav-icon{display:inline-grid;place-items:center;background:transparent;color:inherit;border:0;border-radius:50%;width:44px;height:44px;padding:10px;cursor:pointer;touch-action:pan-x pan-y}
 .nav-icon svg{width:24px;height:24px}
 .nav-icon:active{background:var(--gds-sys-color-l2-neutral-02,#ddd)}
 .nav-icon:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -431,7 +418,7 @@ body[data-screen="setup"] .top{justify-content:center;margin:0 0 2px}
 @media(orientation:landscape) and (max-height:550px){#home .home-intro{padding:0}#game .word-stage{margin-bottom:0}#game #guessHeading{margin-bottom:4px}#game .play-controls{gap:6px}}
 #setup .setup-reset-all{width:100%;margin-top:4px}
 #setup .setup-reset-all::part(_button){width:100%;min-height:48px}
-</style><link rel="stylesheet" href="shell.css?v=50"><script src="rules.js?v=46"></script><script src="feedback.js?v=50"></script></head>
+</style><link rel="stylesheet" href="shell.css?v=52"><script src="rules.js?v=46"></script><script src="feedback.js?v=50"></script></head>
 <body data-screen="home"><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app bk-shell">
 <header class="top bk-header"><button id="navBack" class="nav-icon hidden-screen" type="button" aria-label="Tillbaka till startsidan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div class="brand bk-title" id="staticBrand">Beskriv kändisen</div><button id="themeToggle" class="nav-icon theme-toggle" type="button" aria-label="Byt tema"><svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z"/></svg><svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button></header>
 <div id="appNotice" class="bk-feedback-anchor" aria-hidden="true"></div><div id="formStatus" class="sr-only" role="status" aria-atomic="true"></div>
