@@ -15,8 +15,7 @@
     ['mao_gds_timer_sound','bk_timer_sound'],
     ['mao_gds_game_v8','bk_game_v8'],
     ['mao_gds_game_clock_v8','bk_game_clock_v8'],
-    ['mao_gds_appearance','bk_appearance'],
-    ['bk_beta_session_v1','bk_session_v1']
+    ['mao_gds_appearance','bk_appearance']
   ])}catch{}
   try{migrate(sessionStorage,[
     ['mao_gds_update_setup','bk_update_setup'],

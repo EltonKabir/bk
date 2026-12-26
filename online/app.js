@@ -1,3 +1,4 @@
+import {drawQR} from './qr.js?v=53';
 const $=id=>document.getElementById(id);
 const screen=$('screen'),status=$('status');
 const endpoint=window.BK_ENDPOINT||'/api';
@@ -34,6 +35,7 @@ $('navBack').addEventListener('click',()=>{if(busy)return;if(view==='home'||(vie
 function schedulePoll(delay){clearTimeout(pollTimer);if(!state||!token||state.phase==='closed')return;pollTimer=setTimeout(()=>sync(),delay??(state.phase==='finished'?4500:socketReady?3500:750))}
 function scheduleClock(){clearTimeout(clockTimer);clock();if(!state||state.phase!=='play'||state.settings.seconds===0||!state.deadline)return;const ms=currentTime();if(ms<=0){if(!busy&&!polling)sync(true);return}clockTimer=setTimeout(scheduleClock,Math.min(1000,(ms-1)%1000+12))}
 
+function invitationURL(code){const url=new URL('./',location.href);url.searchParams.set('code',code);return url.href}
 const btn=(label,action,cl='',attrs='')=>'<button type="button" class="'+cl+'" data-action="'+action+'" '+attrs+'>'+esc(label)+'</button>';
 const input=(id,label,placeholder='',type='text')=>'<label>'+label+'<input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" maxlength="40" autocapitalize="words" required aria-describedby="nameError"><span id="nameError" class="field-error" role="alert" hidden></span></label>';
 const select=(id,label,options)=>'<label>'+label+'<select id="'+id+'">'+options.map(([v,t,selected])=>'<option value="'+v+'" '+(selected?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
@@ -146,10 +148,11 @@ function patchScreen(html,game){
 function render(){
  if(!state)return;
  const oldView=view;setView('session');if(oldView!=='session')renderedGame=-1;const signature=JSON.stringify({...state,version:0,serverNow:0});if(shown===signature){clock();return}shown=signature;const wasOpen=$('presence')?.open;
- const s=state,active=player(s.active),mine=s.role==='explainer',isTeam=s.settings.mode==='team';
+ const s=state;if(s.phase!=='lobby'&&$('qrDialog').open)$('qrDialog').close();
+ const active=player(s.active),mine=s.role==='explainer',isTeam=s.settings.mode==='team';
  let html='';
  if(s.phase==='lobby'){
-  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Dela spelkod','share','secondary')+'<h3 class="lobby-players">Spelare ('+s.players.filter(p=>!isGone(p)).length+')</h3><div class="stack">'+s.players.filter(p=>!isGone(p)).map(p=>'<div class="presence-row"><div class="presence-name"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" class="team-select">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','danger small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',s.players.filter(p=>!isGone(p)).length<2||s.players.some(p=>!isGone(p)&&!isOnline(p))?'disabled':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+(s.host?btn('Avsluta spelsessionen','closeSession','danger'):'')+btn('Lämna på den här telefonen','leave','danger');
+  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Visa QR-kod','qr','secondary')+btn('Dela spelkod','share','secondary')+'<h3 class="lobby-players">Spelare ('+s.players.filter(p=>!isGone(p)).length+')</h3><div class="stack">'+s.players.filter(p=>!isGone(p)).map(p=>'<div class="presence-row"><div class="presence-name"><strong>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" class="team-select">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','danger small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',s.players.filter(p=>!isGone(p)).length<2||s.players.some(p=>!isGone(p)&&!isOnline(p))?'disabled':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+(s.host?btn('Avsluta spelsessionen','closeSession','danger'):'')+btn('Lämna på den här telefonen','leave','danger');
  }else if(s.phase==='closed'){
   html='<h2>Spelsessionen är avslutad</h2><p class="hint">Spelledaren har avslutat sessionen för alla deltagare.</p>'+btn('Till startsidan','startHome','brand');
  }else if(s.phase==='finished'){
@@ -202,13 +205,14 @@ async function request(msg){
  return out;
 }
 async function action(type,target,button){
- if(busy)return;busy=true;report('');const networkAction=!['home','setup','joinForm','share','rules','resetSettings','resetAll','mode'].includes(type);if(networkAction&&button){button.setAttribute('aria-busy','true');button.classList.add('pending')}try{
+ if(busy)return;busy=true;report('');const networkAction=!['home','setup','joinForm','share','qr','rules','resetSettings','resetAll','mode'].includes(type);if(networkAction&&button){button.setAttribute('aria-busy','true');button.classList.add('pending')}try{
   if(type==='mode'){if(view==='setup'){ $('mode').value=target;updateMode()}return}if(type==='resetSettings'){resetSettings();return}if(type==='resetAll'){if(view==='setup'&&await confirmAction('Återställ allt?','Ditt namn och alla inställningar för det nya spelet återställs. Det valda temat och eventuella andra sparade spel påverkas inte.','Återställ allt',true))resetSettings(true);return}if(type==='rules'){openOnlineRules(button);return}if(type==='home'){home();return}if(type==='setup'){setup();return}if(type==='joinForm'){joinForm();return}
+  if(type==='qr'){if(state?.phase==='lobby')openQR(button);return}
   if(type==='share'){
-   const url=new URL('./',location.href);url.searchParams.set('code',state.code);
-   const data={title:'Beskriv kändisen',text:'Anslut till spelet med kod '+state.code,url:url.href};
+   const url=invitationURL(state.code);
+   const data={title:'Beskriv kändisen',text:'Anslut till spelet med kod '+state.code,url};
    if(navigator.share){try{await navigator.share(data)}catch(e){if(e.name!=='AbortError')throw e}}
-   else if(navigator.clipboard){await navigator.clipboard.writeText(url.href);report('Spellänken har kopierats.','success')}
+   else if(navigator.clipboard){await navigator.clipboard.writeText(url);report('Spellänken har kopierats.','success')}
    else report('Spelkod: '+state.code,'info');return;
   }
   if(type==='retry'){const saved=JSON.parse(localStorage.getItem(storage));if(saved?.token)await request({type:'sync',...saved});return}
@@ -277,3 +281,18 @@ function confirmAction(title,message,label,danger=false){
   $('confirmHeading').focus({preventScroll:true});
  });
 }
+
+function openQR(trigger){
+ const dialog=$('qrDialog');
+ if(dialog.open)return;
+ const code=state.code;
+ drawQR($('qrCanvas'),invitationURL(code));
+ $('qrCodeText').textContent=code.slice(0,3)+' '+code.slice(3);
+ dialog.addEventListener('close',()=>{
+   const button=trigger?.isConnected?trigger:screen.querySelector('[data-action="qr"]');
+   button?.focus({preventScroll:true});
+ },{once:true});
+ dialog.showModal();
+ $('qrHeading').focus({preventScroll:true});
+}
+$('qrClose').addEventListener('click',()=>$('qrDialog').close());
