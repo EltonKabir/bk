@@ -164,3 +164,5 @@ button:disabled,button.secondary:disabled,button.brand:disabled{background:var(-
 .confirm-content p{margin:0;line-height:1.5}
 .confirm-content button{width:100%;min-height:48px}
 @media(orientation:landscape) and (max-height:600px){.confirm-content{padding:12px;gap:8px}}
+
+.rule-field{min-width:0;display:grid;align-content:start;gap:8px}.rule-field label[hidden]{display:none}.settings-grid{align-items:start}.reset-field{align-self:end}
