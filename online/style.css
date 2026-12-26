@@ -141,7 +141,6 @@ button:disabled,button.secondary:disabled,button.brand:disabled{background:var(-
 /* Same settings reset placement as the single-phone form. */
 .reset-field{display:flex;align-items:flex-end;min-width:0}
 .reset-settings{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding-inline:10px}
-.reset-settings svg{width:18px;height:18px;flex-shrink:0}
 
 /* Consistent, explicit settings actions and dialogs. */
 #screen[data-view=setup] .setup-identity{gap:12px}
@@ -182,3 +181,11 @@ button:disabled,button.secondary:disabled,button.brand:disabled{background:var(-
  #qrCanvas{grid-column:1;grid-row:1/5;width:min(100%,240px,calc(100dvh - 48px));justify-self:center}
  .qr-content h2,.qr-content p,.qr-content button{grid-column:2;justify-self:stretch}
 }
+
+/* Icon alignment is shared with the single-phone interface. */
+.presence-name .bk-icon-title{display:flex;align-items:center;min-width:0;overflow-wrap:anywhere}
+.presence-name .bk-icon-title .bk-icon{color:var(--muted)}
+#onlineSettings summary .bk-icon-title{display:flex;align-items:center;gap:8px}
+#onlineSettings summary .bk-icon{display:inline-block}
+button.small[data-icon]{gap:5px}
+button.small[data-icon]::before{width:16px;height:16px;flex-basis:16px}

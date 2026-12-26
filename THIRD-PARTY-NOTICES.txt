@@ -4,7 +4,7 @@ Green Core 3.37.0, SEB Open Source, Apache License 2.0.
 Källkod: https://github.com/seb-oss/green
 Dokumentation: https://seb.io/components
 
-Ändringar i distribuerad bundle: typsnittets tokenfamilj har ersatts med system-ui, eftersom SEB SansSerif har en separat restriktiv licens. I version 8 har knappövergångar, stängningsfördröjning för dropdown, samt övergångar i dropdown, popover, dialog och details kortats. Biblioteket har bundlats och minifierats. Beskriv kändisen är ett privat, fristående spel och är inte anslutet till SEB.
+Ändringar i distribuerad bundle: typsnittets tokenfamilj har ersatts med system-ui, eftersom SEB SansSerif har en separat restriktiv licens. I version 8 har knappövergångar, stängningsfördröjning för dropdown, samt övergångar i dropdown, popover, dialog och details kortats. Biblioteket har bundlats och minifierats. Från version 54 används även ett urval av Green Cores linjeikoner i icons.css, konverterade till CSS-masker; kompletterande egna ikoner använder samma visuella linjestil. Beskriv kändisen är ett privat, fristående spel och är inte anslutet till SEB.
 
 
                                  Apache License
