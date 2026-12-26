@@ -142,3 +142,25 @@ button:disabled,button.secondary:disabled,button.brand:disabled{background:var(-
 .reset-field{display:flex;align-items:flex-end;min-width:0}
 .reset-settings{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:48px;padding-inline:10px}
 .reset-settings svg{width:18px;height:18px;flex-shrink:0}
+
+/* Consistent, explicit settings actions and dialogs. */
+#screen[data-view=setup] .setup-identity{gap:12px}
+#screen[data-view=setup] .mode-switch{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#screen[data-view=setup] .mode-switch button{min-height:48px;padding-inline:8px}
+#screen[data-view=setup] #mode[hidden],#screen[data-view=setup] #teamConfig[hidden]{display:none}
+#onlineSettings{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}
+#onlineSettings summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;cursor:pointer;list-style:none;padding:4px 0}
+#onlineSettings summary::-webkit-details-marker{display:none}
+#onlineSettings summary span{display:grid;gap:4px;min-width:0}
+#onlineSettings summary strong{font-weight:600}
+#onlineSettings summary small{font-size:14px;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+#onlineSettings summary svg{width:24px;height:24px;flex-shrink:0}
+#onlineSettings[open] summary svg{transform:rotate(180deg)}
+#onlineSettings .settings-grid{padding-top:16px;margin-top:8px;border-top:1px solid var(--line);padding-bottom:8px}
+#confirmDialog{width:min(94vw,440px);max-width:100%;max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:16px;background:var(--card);color:var(--text);margin:auto}
+#confirmDialog::backdrop{background:rgba(0,0,0,.32)}
+.confirm-content{display:grid;gap:12px;padding:20px;max-height:calc(100dvh - 24px);overflow:auto}
+.confirm-content h2{font-size:23px;font-weight:500;line-height:1.3;margin:0}
+.confirm-content p{margin:0;line-height:1.5}
+.confirm-content button{width:100%;min-height:48px}
+@media(orientation:landscape) and (max-height:600px){.confirm-content{padding:12px;gap:8px}}

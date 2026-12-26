@@ -29,3 +29,6 @@ body .bk-header .hidden-screen{display:none!important}
 @media(orientation:landscape) and (min-width:640px){#setup{max-width:1000px}body .bk-shell{--bk-width:960px}}
 @media(orientation:landscape) and (min-width:1000px) and (min-height:601px){body .bk-shell{--bk-width:1160px}}
 @media(orientation:landscape) and (max-height:600px){body .bk-shell{--bk-top:8px;--bk-gap:8px;--bk-bottom:16px}.rules-help{max-height:calc(100dvh - 60px - env(safe-area-inset-top) - env(safe-area-inset-bottom));padding:12px;gap:8px}}
+
+/* The app name is static, and destructive actions are always outlined. */
+.bk-header .bk-title{cursor:default}

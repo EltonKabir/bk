@@ -1,6 +1,6 @@
 const CACHE_PREFIX = 'bk-gds-pwa-' + encodeURIComponent(new URL(self.registration.scope).pathname) + '-';
-const CACHE = CACHE_PREFIX + '48';
-const ASSETS = ['./index.html', './shell.css?v=46', './rules.js?v=46', './green-core.js?v=39', './manifest.webmanifest?v=48', './theme.js?v=40', './favicon.png?v=48', './icon-512.png?v=48', './touch-icon.png?v=48', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = CACHE_PREFIX + '49';
+const ASSETS = ['./index.html', './shell.css?v=49', './rules.js?v=46', './green-core.js?v=39', './manifest.webmanifest?v=48', './theme.js?v=40', './favicon.png?v=48', './icon-512.png?v=48', './touch-icon.png?v=48', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
