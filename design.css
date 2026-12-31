@@ -266,3 +266,18 @@ gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
 }
 #onlineSettings .settings-grid{margin:0;padding:16px}
 #setup #toggleSettings::part(_button):focus-visible,#onlineSettings summary:focus-visible{outline-offset:-4px}
+
+/* Disclosure rows are not pill buttons: immediate, flat feedback without a ripple. */
+gds-button[aria-expanded]::part(_ripple){display:none}
+gds-button[aria-expanded]::part(_button){
+  transition:none; -webkit-tap-highlight-color:transparent;
+}
+gds-button[aria-expanded]:not([disabled])::part(_button):active{
+  background-color:var(--bk-field);
+}
+#onlineSettings summary{
+  -webkit-tap-highlight-color:transparent;
+  border-radius:var(--bk-radius);
+  transition:none;
+}
+#onlineSettings summary:active{background-color:var(--bk-field)}
