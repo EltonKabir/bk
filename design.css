@@ -252,3 +252,17 @@ gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
 #screen .lobby-actions [data-action=trial]{min-height:48px}
 @media(min-width:640px) and (orientation:landscape){#screen:has(.play-main) .play-side{padding-left:16px}}
 @media(max-width:350px){#screen .invite-actions button{padding-inline:8px;gap:8px;font-size:.875rem}}
+
+/* The disclosure hit area owns the padding, not the surrounding card. */
+#setup > .setup-rules{padding:0!important;gap:0}
+#setup #toggleSettings::part(_button){
+  min-height:96px;width:100%;padding:16px;box-sizing:border-box;
+}
+#setup #settingsPanel{padding:16px;margin:0}
+#setup #toggleBank::part(_button){min-height:64px;width:100%}
+#onlineSettings{padding:0}
+#onlineSettings summary{
+  min-height:80px;width:100%;padding:8px 16px;box-sizing:border-box;
+}
+#onlineSettings .settings-grid{margin:0;padding:16px}
+#setup #toggleSettings::part(_button):focus-visible,#onlineSettings summary:focus-visible{outline-offset:-4px}
