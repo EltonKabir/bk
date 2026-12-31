@@ -8,7 +8,7 @@
     const t=effective(),root=document.documentElement;
     root.dataset.theme=t;root.setAttribute('gds-theme',t);
     const gds=document.getElementById('appTheme');if(gds&&gds.getAttribute('color-scheme')!==t)gds.setAttribute('color-scheme',t);
-    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=t==='dark'?'#0a0b0b':'#f4f5f5';
+    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=t==='dark'?'#141414':'#f3f4f4';
     const b=document.getElementById('themeToggle');
     if(b){const label=t==='dark'?'Byt till ljust tema':'Byt till mörkt tema';b.setAttribute('aria-label',label);b.title=label}
   }

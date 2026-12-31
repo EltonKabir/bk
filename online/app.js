@@ -106,11 +106,11 @@ function updateFeedback(){
  clearTimeout(feedbackTimer);const el=$('personalFeedback');if(!el||!state)return;
  const f=state.feedback;if(f&&f.id!==feedbackSeen){feedbackSeen=f.id;feedbackUntil=performance.now()+4000;}const remaining=f?feedbackUntil-performance.now():0;
  if(remaining>0){
-  el.className='answer-feedback '+(f.correct?'correct':'wrong');
-  const value=f.correct?(state.settings.mode==='team'?'✓ Rätt! +1 poäng till laget':'✓ Rätt! +1 poäng'):'✕ Fel svar';if(el.textContent!==value)el.textContent=value;
+  el.className='answer-feedback '+(f.correct?'correct':'wrong');el.dataset.icon=f.correct?'check':'cross';
+  const value=f.correct?(state.settings.mode==='team'?'Rätt! +1 poäng till laget':'Rätt! +1 poäng'):'Fel svar';if(el.textContent!==value)el.textContent=value;
   el.hidden=false;feedbackTimer=setTimeout(updateFeedback,remaining+20);
  }else{
-  el.className='answer-feedback muted';if(el.textContent!==el.dataset.fallback)el.textContent=el.dataset.fallback;el.hidden=!el.dataset.fallback;
+  el.className='answer-feedback muted';delete el.dataset.icon;if(el.textContent!==el.dataset.fallback)el.textContent=el.dataset.fallback;el.hidden=!el.dataset.fallback;
  }
 }
 
@@ -134,7 +134,7 @@ function patchScreen(html,game){
       if(el.textContent!==next.textContent)el.textContent=next.textContent;
       for(const a of [...el.attributes])if(!next.hasAttribute(a.name)&&a.name!=='aria-busy')el.removeAttribute(a.name);
       for(const a of next.attributes)if(el.getAttribute(a.name)!==a.value)el.setAttribute(a.name,a.value);
-     }else if(['play-main','play-side','turn-header','turn-title','grid answer-actions','grid','stack','presence-list'].includes(el.className)||el.id==='presence'){patch(el,[...next.children])}
+     }else if(['play-main','play-side','turn-header','turn-title','grid answer-actions','grid','stack','presence-list','grid invite-actions','stack lobby-roster','lobby-actions','session-actions'].includes(el.className)||['presence','sessionTools','scoreDisclosure'].includes(el.id)){patch(el,[...next.children])}
      else{el.replaceWith(next);el=next}
     }
     if(el.tagName==='BUTTON')el.disabled=next.disabled;
@@ -150,13 +150,13 @@ function patchScreen(html,game){
 
 function render(){
  if(!state)return;
- const oldView=view;setView('session');if(oldView!=='session')renderedGame=-1;const signature=JSON.stringify({...state,version:0,serverNow:0});if(shown===signature){clock();return}shown=signature;const wasOpen=$('presence')?.open;
+ const oldView=view;setView('session');if(oldView!=='session')renderedGame=-1;const signature=JSON.stringify({...state,version:0,serverNow:0});if(shown===signature){clock();return}shown=signature;
  const s=state;if(s.phase!=='lobby'&&$('qrDialog').open)$('qrDialog').close();
  const active=player(s.active),mine=s.role==='explainer',isTeam=s.settings.mode==='team';
  const roster=s.players.filter(p=>!isGone(p)),canStart=roster.length>=2&&roster.every(isOnline)&&(!isTeam||Array.from({length:s.settings.teams},(_,i)=>roster.filter(p=>p.team===i).length).every(n=>n>=2));
  let html='';
  if(s.phase==='lobby'){
-  html='<h2>Spelsession</h2><p class="muted" style="text-align:center">Dela spelkoden</p><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div>'+btn('Visa QR-kod','qr','secondary')+btn('Dela spelkod','share','secondary')+'<h3 class="lobby-players">Spelare ('+s.players.filter(p=>!isGone(p)).length+')</h3><div class="stack">'+s.players.filter(p=>!isGone(p)).map(p=>'<div class="presence-row"><div class="presence-name"><strong class="bk-icon-title"><span class="bk-icon" data-icon="avatar" aria-hidden="true"></span><span>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</span></strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" class="team-select">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','danger small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div>'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',canStart?'':'disabled')+btn('Testa en provrunda','trial','secondary',canStart?'':'disabled')+(isTeam&&!canStart&&roster.length>=2&&roster.every(isOnline)?'<p class="hint">Varje lag behöver minst två spelare.</p>':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+(s.host?btn('Avsluta spelsessionen','closeSession','danger'):'')+btn('Lämna på den här telefonen','leave','danger');
+  html='<h2>Spelsession</h2><div class="code-panel"><span class="muted">Spelkod</span><div class="code">'+s.code.slice(0,3)+' '+s.code.slice(3)+'</div></div><div class="grid invite-actions">'+btn('Visa QR-kod','qr','secondary')+btn('Dela','share','secondary','aria-label="Dela spelkod"')+'</div><h3 class="lobby-heading">Spelare <span class="caption">'+roster.filter(isOnline).length+' av '+roster.length+' anslutna</span></h3><div class="stack lobby-roster">'+roster.map(p=>'<div class="presence-row"><div class="presence-name"><strong class="bk-icon-title"><span class="bk-icon" data-icon="avatar" aria-hidden="true"></span><span>'+esc(p.name)+(p.id===s.you?' (du)':'')+'</span></strong>'+(p.id===s.hostId?'<span class="muted">Spelledare</span>':'')+presenceLabel(p)+'</div>'+(isTeam?(s.host?'<select aria-label="Lag för '+esc(p.name)+'" data-player="'+p.id+'" class="team-select">'+Array.from({length:s.settings.teams},(_,i)=>'<option value="'+i+'" '+(p.team===i?'selected':'')+'>Lag '+(i+1)+'</option>').join('')+'</select>':'<span>Lag '+(p.team+1)+'</span>'):'')+(s.host&&p.id!==s.you?btn('Ta bort','remove','danger small','data-target="'+p.id+'" aria-label="Ta bort '+esc(p.name)+'"'):'')+'</div>').join('')+'</div><div class="lobby-actions">'+(s.host?(isTeam?btn('Slumpa lag','shuffle','secondary'):'')+btn('Starta spelet','start','brand',canStart?'':'disabled')+btn('Testa en provrunda','trial','secondary',canStart?'':'disabled')+(isTeam&&!canStart&&roster.length>=2&&roster.every(isOnline)?'<p class="hint">Varje lag behöver minst två spelare.</p>':''):'<p class="hint">Väntar på att spelledaren startar.</p>')+'</div><details id="sessionTools" class="session-tools"><summary><span class="bk-icon" data-icon="more" aria-hidden="true"></span>Hantera session</summary><div class="session-actions">'+(s.host?btn('Avsluta spelsessionen','closeSession','danger'):'')+btn('Lämna på den här telefonen','leave','danger')+'</div></details>';
  }else if(s.phase==='closed'){
   html='<h2>Spelsessionen är avslutad</h2><p class="hint">Spelledaren har avslutat sessionen för alla deltagare.</p>'+btn('Till startsidan','startHome','brand');
  }else if(s.phase==='finished'){
@@ -186,9 +186,9 @@ function render(){
   if(s.host&&!mine&&s.phase==='steal'&&!s.trial)html+=btn('Nästa spelare','nextTurn','secondary');
   if((mine||s.host)&&['ready','play','paused','last','exhausted'].includes(s.phase)&&(!active||isOnline(active)||!s.host))html+=btn('Avsluta omgång','endTurn','secondary');
   if(s.feedback&&!html.includes('id="personalFeedback"'))html+=feedbackMarkup();
-  html+='</div><div class="play-side">'+leaderboard()+presenceList(s);if(!s.host)html+=btn('Lämna spelet','leave','danger');if(s.host)html+=btn(s.trial?'Avsluta provrunda':'Avsluta spelet',s.trial?'endTrial':'finish','danger')+btn('Lämna spelet','leave','danger');html+='</div>';
+  html+='</div><div class="play-side"><details id="scoreDisclosure" class="score-disclosure"><summary><span class="bk-icon" data-icon="chart" aria-hidden="true"></span>Poängställning</summary>'+leaderboard()+'</details>'+presenceList(s);if(!s.host)html+=btn('Lämna spelet','leave','danger');if(s.host)html+=btn(s.trial?'Avsluta provrunda':'Avsluta spelet',s.trial?'endTrial':'finish','danger')+btn('Lämna spelet','leave','danger');html+='</div>';
  }
- screen.dataset.phase=s.phase;patchScreen(html,s.gameId||0);if(wasOpen&&$('presence'))$('presence').open=true;clock();updateFeedback();
+ const previousPhase=screen.dataset.phase;screen.dataset.phase=s.phase;patchScreen(html,s.gameId||0);if(s.phase==='summary'&&previousPhase!=='summary'&&$('scoreDisclosure'))$('scoreDisclosure').open=true;clock();updateFeedback();
 }
 function goHome(){try{localStorage.removeItem(storage)}catch{}token=null;closeSocket();clearTimeout(pollTimer);clearTimeout(clockTimer);state=null;sessionGeneration++;location.href='../'}
 function clearSession(message=''){

@@ -1,0 +1,254 @@
+/* BK design system: shared across local and connected play. No game state. */
+:root {
+  --bk-bg:#f3f4f4; --bk-surface:#fff; --bk-field:#e9ebeb;
+  --bk-text:#111212; --bk-secondary:#606866; --bk-border:#d9dddd;
+  --bk-control-border:#747d7a; --bk-accent:#111212; --bk-on-accent:#fff;
+  --bk-danger:#b92d19; --bk-danger-border:#d99b90;
+  --bk-glass:rgba(255,255,255,.82); --bk-edge:rgba(255,255,255,.92);
+  --bk-space-1:8px; --bk-space-2:16px; --bk-space-3:24px;
+  --bk-space-4:32px; --bk-space-6:48px;
+  --bk-radius:16px; --bk-sheet-radius:24px; --bk-target:44px;
+  --bk-font:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+  --bk-title-font:600 2rem/1.2 var(--bk-font);
+  --bk-headline-font:600 1.5rem/1.25 var(--bk-font);
+  --bk-body-font:400 1rem/1.5 var(--bk-font);
+  --bk-caption-font:400 .875rem/1.45 var(--bk-font);
+}
+:root[data-theme=dark] {
+  --bk-bg:#141414; --bk-surface:#242424; --bk-field:#303030;
+  --bk-text:#fff; --bk-secondary:#b9bfbd; --bk-border:#414545;
+  --bk-control-border:#8d9491; --bk-accent:#fff; --bk-on-accent:#111212;
+  --bk-danger:#ff9b88; --bk-danger-border:#a75c50;
+  --bk-glass:rgba(36,36,36,.86); --bk-edge:rgba(255,255,255,.15);
+}
+body{background:var(--bk-bg);color:var(--bk-text);font:var(--bk-body-font)}
+/* Inherit through Green Design System shadow roots without modifying its bundle. */
+:root, gds-theme#appTheme{
+  --gds-sys-color-l1-neutral-01:var(--bk-bg);
+  --gds-sys-color-l1-neutral-02:var(--bk-bg);
+  --gds-sys-color-l2-neutral-01:var(--bk-surface);
+  --gds-sys-color-l2-neutral-02:var(--bk-surface);
+  --gds-sys-color-l2-neutral-02-2:var(--bk-field);
+  --gds-sys-color-l3-neutral-01:var(--bk-field);
+  --gds-sys-color-l3-neutral-02:var(--bk-field);
+  --gds-sys-color-content-neutral-01:var(--bk-text);
+  --gds-sys-color-content-neutral-02:var(--bk-secondary);
+  --gds-sys-color-border-neutral-01:var(--bk-control-border);
+  --gds-sys-color-border-neutral-02:var(--bk-border);
+  --gds-sys-color-content-negative-01:var(--bk-danger);
+  --gds-sys-color-border-negative-01:var(--bk-danger-border);
+  --gds-sys-text-body-m-regular:var(--bk-body-font);
+  --gds-sys-text-body-m-medium:600 1rem/1.4 var(--bk-font);
+  --gds-sys-text-detail-s-regular:var(--bk-caption-font);
+  --gds-sys-text-detail-s-medium:600 .875rem/1.45 var(--bk-font);
+  --gds-sys-text-heading-xs:600 1rem/1.4 var(--bk-font);
+  --gds-sys-text-heading-s:600 1.25rem/1.3 var(--bk-font);
+  --gds-sys-text-heading-m:var(--bk-headline-font);
+  --gds-sys-text-heading-l:var(--bk-headline-font);
+  --gds-sys-text-heading-xl:var(--bk-title-font);
+  --gds-sys-radius-s:var(--bk-radius);
+  --gds-sys-radius-m:var(--bk-radius);
+  --gds-sys-space-m:var(--bk-space-2);
+}
+/* Online native controls use the exact same palette. */
+:root, :root[data-theme=dark], :root[data-theme=light]{
+  --bg:var(--bk-bg);--card:var(--bk-surface);--text:var(--bk-text);
+  --muted:var(--bk-secondary);--line:var(--bk-border);--field:var(--bk-field);
+  --word-bg:var(--bk-field);--btn:var(--bk-accent);--brand:var(--bk-accent);
+  --button-text:var(--bk-on-accent);--focus:var(--bk-text)
+}
+body .bk-shell{--bk-gutter:16px;--bk-top:16px;--bk-bottom:32px;--bk-gap:24px}
+body .bk-header{grid-template-columns:48px minmax(0,1fr) 48px;grid-template-rows:minmax(48px,auto);gap:8px}
+body .bk-header .bk-title{font:600 clamp(16px,4.4vw,20px)/1.3 var(--bk-font)!important;letter-spacing:-.025em}
+body .bk-header .nav-icon{width:48px;height:48px;min-height:48px;padding:12px;border:1px solid var(--bk-border);background:var(--bk-surface)}
+/* Floating glass controls: opaque fallback, no elevation shadow. */
+@supports ((backdrop-filter:blur(10px)) or (-webkit-backdrop-filter:blur(10px))){
+ body .bk-header .nav-icon, #confirmDialog,#qrDialog,#rulesDialog {
+  background:var(--bk-glass);-webkit-backdrop-filter:blur(12px) saturate(115%);backdrop-filter:blur(12px) saturate(115%);
+  border:1px solid var(--bk-border);border-top-color:var(--bk-edge);box-shadow:none
+ }
+}
+@media(prefers-reduced-transparency:reduce){
+ body .bk-header .nav-icon,#confirmDialog,#qrDialog,#rulesDialog {background:var(--bk-surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--bk-border)}
+}
+body .bk-header .nav-icon[hidden],body .bk-header .nav-icon.hidden-screen{visibility:hidden}
+h1,h2,h3{overflow-wrap:anywhere}
+.hint,.mini,.muted,.caption,.presence,.field-error{font:var(--bk-caption-font);color:var(--bk-secondary)}
+.field-error{color:var(--bk-danger)}
+.bk-icon,button[data-icon]::before,.bk-icon-row[data-icon]::before{width:24px;height:24px;flex-basis:24px}
+.bk-icon-title,.bk-icon-row,button[data-icon]{gap:8px}
+button.small[data-icon]::before{width:20px;height:20px;flex-basis:20px}
+button:not(.nav-icon){min-height:48px;font:var(--bk-body-font);padding:8px 16px}
+button.brand:not(:disabled){background:var(--bk-accent);color:var(--bk-on-accent)}
+button.secondary:not(:disabled){border-color:var(--bk-control-border);color:var(--bk-text)}
+button.danger:not(:disabled),:root[data-theme=dark] button.danger:not(:disabled){border-color:var(--bk-danger-border);color:var(--bk-danger)}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--bk-text);outline-offset:3px}
+gds-button::part(_button){min-height:48px;box-shadow:none}
+gds-button[rank="primary"]:not([disabled])::part(_button){background-color:var(--bk-accent);color:var(--bk-on-accent)}
+gds-button[rank="primary"][variant="negative"]:not([disabled])::part(_button){background:transparent;color:var(--bk-danger);border:1px solid var(--bk-danger-border)}
+gds-button[rank="outlined"][variant="negative"]:not([disabled])::part(_button){color:var(--bk-danger);border-color:var(--bk-danger-border)}
+gds-button[rank="outlined"]:not([variant="negative"]):not([disabled])::part(_button){border-color:var(--bk-control-border);color:var(--bk-text)}
+gds-button[rank="primary"]::part(_button):active,button.brand:active:not(:disabled){opacity:.82}
+gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
+/* Home: independent, fully tappable mode cards; no duplicate heading. */
+#home{margin:0 auto;gap:24px;max-width:520px}
+#home .home-intro{padding:24px 0 0;text-align:left}
+#home .home-intro h1{font:var(--bk-title-font);letter-spacing:-.035em;margin:0 0 16px;text-wrap:balance}
+#home .home-intro .hint{font:var(--bk-body-font);margin:0}
+#home .home-modes{display:grid;gap:16px;min-width:0;margin:0}
+#home .home-mode{display:block;width:100%;min-width:0}
+#home .home-mode::part(_button){padding:24px 16px;min-height:112px;gap:16px;justify-content:flex-start;align-items:center;text-align:left;white-space:normal;border:1px solid var(--bk-border);border-radius:var(--bk-radius);background:var(--bk-surface);color:var(--bk-text)}
+.home-mode-copy{flex:1;min-width:0;display:grid;gap:8px;text-align:left;white-space:normal}
+.home-mode-copy strong{font:600 1.125rem/1.35 var(--bk-font)}
+.home-mode-copy span{font:var(--bk-caption-font);color:var(--bk-secondary);white-space:normal}
+.home-mode .mode-arrow{flex-shrink:0;color:var(--bk-secondary)}
+#home #openJoin::part(_button){min-height:56px}
+#home #homeRules{justify-self:center;width:auto}
+#home #homeRules::part(_button){min-height:48px}
+/* Single phone form and playing screen: stable controls and breathing room. */
+#setup{gap:24px}
+#setup .setup-welcome{text-align:left}
+#setup #setupHeading{font:var(--bk-title-font);color:var(--bk-text);margin:0;letter-spacing:-.035em}
+#setup .setup-mode-label,.section-title{font:var(--bk-headline-font);margin-bottom:16px}
+#setup .setup-players .mode-switch{margin-bottom:24px}
+#setup .setup-actions{gap:16px}
+#setup .setup-help-actions{gap:8px}
+#setup .setup-disclosure::part(_button){min-height:64px;gap:8px;padding:8px 0}
+#setup .setup-disclosure-title{font:600 1rem/1.4 var(--bk-font)}
+#setup #settingsPanel .grid,.grid,.addrow{gap:16px}
+#setup .addrow{gap:8px}
+#setup .addrow gds-button::part(_button){padding-inline:8px;gap:8px}
+#setup .setup-bank{margin-top:24px;padding-top:16px}
+#setup .setup-reset-all{margin-top:0}
+#game .play-panel{margin-bottom:16px}
+#game #currentPlayer{font:var(--bk-headline-font);margin:8px 0}
+#game .time{font:400 clamp(36px,11vw,52px)/1.1 var(--bk-font);font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+#game #timerBar{margin:16px 0 8px}
+#game .word-stage{min-height:112px;margin:8px 0}
+#game .word,#game #startCard::part(_button){font:600 clamp(24px,6.6vw,36px)/1.25 var(--bk-font)}
+#game .wordcard{--gds-sys-color-l2-neutral-02-2:var(--bk-field)}
+#game #guessHeading{font:600 .875rem/1.45 var(--bk-font);margin:16px 0}
+#game .guessers{gap:8px}
+#game .guessers gds-button::part(_button){min-height:48px;padding-inline:16px}
+#game .play-controls{gap:8px;margin-top:16px}
+#game #passBtn::part(_button){min-height:56px}
+#game .play-footer{margin:24px 0 0;padding:0}
+#game gds-details{margin:16px 0}
+#game .game-end-actions{gap:8px;margin-top:16px}
+#game .game-end-actions gds-button::part(_button){min-height:48px;padding-inline:8px}
+#result .hero h1{font:var(--bk-title-font);margin:0}
+#result .result-panel{display:flex;flex-direction:column;gap:24px}
+#result #winnerText{order:-1;margin-top:0!important}
+#result #finalStats{margin-top:0!important}
+#result #finalStats:empty{display:none}
+#result .winner{font:var(--bk-title-font)}
+#result .actions{gap:16px}
+#modalRoot .modal{gap:16px;padding:24px}
+#modalRoot .modal h2{font:var(--bk-headline-font)}
+/* Online layouts; surface only where it groups related controls. */
+#screen{border:0;background:transparent;padding:0;gap:24px;max-width:520px}
+#screen>h2{font:var(--bk-title-font);letter-spacing:-.035em;margin:0}
+#screen h3{font:600 1.125rem/1.35 var(--bk-font)}
+#screen[data-view=setup] .setup-identity{gap:16px}
+#screen[data-view=setup] .setup-identity h3{font:var(--bk-caption-font);font-weight:600}
+#screen .mode-switch{padding:8px;border-radius:var(--bk-radius);background:var(--bk-field);gap:8px}
+#screen .mode-switch button{border:0;border-radius:8px}
+#screen .mode-switch .secondary{background:transparent}
+#screen .mode-switch .brand{background:var(--bk-accent);color:var(--bk-on-accent)}
+#screen input,#screen select{min-height:48px;border-radius:8px;border-color:var(--bk-control-border);background-color:var(--bk-surface);padding:8px 16px}
+#screen select{padding-inline-end:40px}
+#screen .team-select{padding-inline:8px 32px;width:104px}
+#onlineSettings{padding:8px 16px;border:1px solid var(--bk-border);border-radius:var(--bk-radius);background:var(--bk-surface)}
+#onlineSettings summary{min-height:64px;gap:8px}
+#onlineSettings summary small{font:var(--bk-caption-font)}
+#screen .settings-grid{gap:16px}
+#screen .code-panel{display:grid;gap:8px;justify-items:center;padding:24px 16px;border:1px solid var(--bk-border);border-radius:var(--bk-radius);background:var(--bk-surface)}
+#screen .code{font:600 clamp(40px,11vw,56px)/1.15 var(--bk-font);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+#screen .invite-actions{gap:8px}
+#screen .invite-actions button{background:var(--bk-surface);border-radius:var(--bk-radius);min-height:64px}
+#screen .lobby-heading{margin:0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#screen .lobby-heading .caption{color:var(--bk-secondary);font:var(--bk-caption-font)}
+#screen .lobby-roster{background:var(--bk-surface);border:1px solid var(--bk-border);border-radius:var(--bk-radius);padding:8px 16px;gap:0}
+#screen .presence-row{padding:16px 0;gap:8px}
+#screen .presence-name{gap:8px}
+#screen .presence-name .muted,#screen .presence{font:var(--bk-caption-font)}
+#screen .lobby-actions{display:grid;gap:8px}
+#screen .lobby-actions [data-action=start]{min-height:56px}
+#screen .session-tools,#screen .score-disclosure,#screen #presence{border-top:1px solid var(--bk-border);padding:0}
+#screen .session-tools summary,#screen .score-disclosure summary,#screen #presence summary{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 0;cursor:pointer;list-style:none;font:var(--bk-body-font)}
+#screen summary::-webkit-details-marker{display:none}
+#screen .session-tools summary::after,#screen .score-disclosure summary::after,#screen #presence summary::after{content:"";width:12px;height:12px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-left:auto;margin-right:8px;flex-shrink:0}
+#screen .session-tools[open] summary::after,#screen .score-disclosure[open] summary::after,#screen #presence[open] summary::after{transform:rotate(225deg)}
+.session-tools .session-actions{display:grid;gap:8px;padding:8px 0 16px}
+#screen .turn-header{padding:0 0 16px;gap:16px}
+#screen .turn-title h2{font:var(--bk-headline-font);margin:8px 0}
+#screen .timer{font:400 clamp(36px,11vw,52px)/1.1 var(--bk-font);font-variant-numeric:tabular-nums}
+#screen .play-main,#screen .play-side{gap:16px;padding-top:0}
+#screen .word,#screen .start-card{min-height:112px;padding:24px 16px;border-radius:var(--bk-radius);font:600 clamp(24px,6.6vw,36px)/1.25 var(--bk-font)}
+#screen .word{border:1px solid var(--bk-border);background:var(--bk-surface)}
+#screen .word.thief-word{gap:8px}
+#screen .answer{border-radius:var(--bk-radius);padding:16px;background:var(--bk-surface)}
+#screen .buzz{width:100%;max-width:360px;min-height:144px;aspect-ratio:auto;margin:8px auto;border-radius:var(--bk-sheet-radius);font:600 clamp(28px,7vw,40px)/1.2 var(--bk-font)}
+#screen .play-main [data-action=pass]{min-height:56px}
+#screen .score{padding:0;border:0}
+#screen .score .row{padding:16px 0}
+#screen .score-disclosure .score h3{display:none}
+#screen .answer-feedback.correct,#screen .answer-feedback.wrong{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600}
+#screen .answer-feedback[hidden]{display:none}
+#screen .answer-feedback.correct:before,#screen .answer-feedback.wrong:before{content:"";width:24px;height:24px;flex:0 0 24px;background:currentColor;mask:var(--bk-icon) center/contain no-repeat;-webkit-mask:var(--bk-icon) center/contain no-repeat}
+#confirmDialog,#qrDialog,#rulesDialog{border-radius:var(--bk-sheet-radius);max-height:calc(100dvh - 32px);width:min(calc(100vw - 32px),560px)}
+.confirm-content,.qr-content,.rules-help{padding:24px;gap:16px}
+.confirm-content h2,.qr-content h2,.rules-help h2{font:var(--bk-headline-font)}
+.rules-content h3{font:600 1.125rem/1.35 var(--bk-font)}
+.rules-content p{margin:0 0 8px}
+.bk-feedback{gap:8px;padding:16px;border-radius:var(--bk-radius)}
+@media(min-width:600px) and (min-height:601px){
+ body .bk-shell{--bk-gutter:24px;--bk-top:24px;--bk-bottom:48px}
+ #home{gap:32px}#home .home-intro{padding-top:32px}
+ #game .word-stage{min-height:160px}#screen .word,#screen .start-card{min-height:152px}
+ #screen[data-phase=lobby]{max-width:600px}
+ #result .result-panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+ #result #winnerText{grid-column:1/-1}
+}
+@media(max-width:350px){
+ body .bk-shell{--bk-gutter:16px}#home .home-mode::part(_button){padding:16px 8px;gap:8px}
+ #setup .addrow gds-button .bk-icon{display:none}#game .guessers gds-button::part(_button){padding-inline:8px}
+ #game .game-end-actions{grid-template-columns:1fr}
+ #screen .settings-grid{grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-height:600px){
+ body .bk-shell{--bk-top:8px;--bk-gap:8px;--bk-bottom:16px}
+ #home{gap:8px}#home .home-intro{padding:0}#home .home-intro h1{font:var(--bk-headline-font);margin-bottom:8px}
+ #home .home-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #home #openJoin{grid-column:1/-1}
+ #home .home-mode::part(_button){min-height:80px;padding:8px 16px;gap:8px}
+ #setup{gap:16px}#setup #setupHeading{font:var(--bk-headline-font)}
+ #game #currentPlayer{font:600 1.125rem/1.3 var(--bk-font);margin:0}
+ #game .time,#screen .timer{font-size:36px}
+ #game #timerBar{margin:8px 0}
+ #game .word-stage{min-height:88px;margin:8px 0}
+ #game #guessHeading,#game .play-right .score-heading{margin:0 0 8px}
+ #game .play-controls,#game .play-footer{margin-top:8px}
+ #game .guessers{max-height:clamp(96px,calc(100dvh - 200px),280px)}
+ #screen{gap:16px}#screen .play-main,#screen .play-side{gap:8px}
+ #screen .word,#screen .start-card{min-height:80px;padding:8px}
+ #screen .buzz{min-height:104px}
+ #screen .turn-header{padding-bottom:8px}#screen .score .row{padding:8px 0}
+ #modalRoot .modal,.confirm-content,.rules-help,.qr-content{padding:16px;gap:8px}
+ #qrDialog{width:min(calc(100vw - 32px),600px)}
+ #qrCanvas{width:min(100%,240px,calc(100dvh - 80px))}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:0.01ms!important}}
+
+#screen .start-card::before{border:0;width:24px;height:24px;flex-basis:24px}
+#game #startCard .bk-icon{width:24px;height:24px;flex-basis:24px}
+#result .result-panel #winnerText{order:0}
+
+/* Maintain semantic contrast and a stable visual hierarchy on every screen. */
+#screen .turn-title .muted{margin:0}
+#screen .code-panel .muted{margin:0}
+#screen .play-side{min-width:0}
+#screen .score-disclosure .score .row:last-child{border-bottom:0}
+#screen .lobby-actions [data-action=trial]{min-height:48px}
+@media(min-width:640px) and (orientation:landscape){#screen:has(.play-main) .play-side{padding-left:16px}}
+@media(max-width:350px){#screen .invite-actions button{padding-inline:8px;gap:8px;font-size:.875rem}}
