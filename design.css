@@ -102,6 +102,7 @@ gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
 .home-mode-copy strong{font:600 1.125rem/1.35 var(--bk-font)}
 .home-mode-copy span{font:var(--bk-caption-font);color:var(--bk-secondary);white-space:normal}
 .home-mode .mode-arrow{flex-shrink:0;color:var(--bk-secondary)}
+#home #openJoin{margin-top:var(--bk-space-2)}
 #home #openJoin::part(_button){min-height:56px}
 #home #homeRules{justify-self:center;width:auto}
 #home #homeRules::part(_button){min-height:48px}
@@ -116,7 +117,9 @@ gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
 #setup .setup-disclosure::part(_button){min-height:64px;gap:8px;padding:8px 0}
 #setup .setup-disclosure-title{font:600 1rem/1.4 var(--bk-font)}
 #setup #settingsPanel .grid,.grid,.addrow{gap:16px}
-#setup .addrow{gap:8px}
+#setup .addrow{gap:8px;align-items:flex-start}
+/* Align with the 1.25rem GDS label and its gap, not the validation footer. */
+#setup .addrow>gds-button{margin-block:calc(1.25rem + var(--gds-sys-space-xs,8px)) 0}
 #setup .addrow gds-button::part(_button){padding-inline:8px;gap:8px}
 #setup .setup-bank{margin-top:24px;padding-top:16px}
 #setup .setup-reset-all{margin-top:0}
@@ -220,7 +223,7 @@ gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
  body .bk-shell{--bk-top:8px;--bk-gap:8px;--bk-bottom:16px}
  #home{gap:8px}#home .home-intro{padding:0}#home .home-intro h1{font:var(--bk-headline-font);margin-bottom:8px}
  #home .home-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #home #openJoin{grid-column:1/-1}
+ #home #openJoin{grid-column:1/-1;margin-top:var(--bk-space-1)}
  #home .home-mode::part(_button){min-height:80px;padding:8px 16px;gap:8px}
  #setup{gap:16px}#setup #setupHeading{font:var(--bk-headline-font)}
  #game #currentPlayer{font:600 1.125rem/1.3 var(--bk-font);margin:0}
