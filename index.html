@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="sv">
 <head>
-<meta charset="utf-8"><meta name="bk-version" content="60"><meta name="mao-version" content="60"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./storage.js?v=53"></script><script src="./theme.js?v=58"></script><script src="./green-core.js?v=39"></script>
+<meta charset="utf-8"><meta name="bk-version" content="61"><meta name="mao-version" content="61"><meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#18251f"><meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex"><meta name="referrer" content="no-referrer"><title>Beskriv kändisen</title><meta property="og:title" content="Beskriv kändisen"><meta name="twitter:title" content="Beskriv kändisen"><script>globalThis.GDS_DISABLE_VERSIONED_ELEMENTS=true;</script><script src="./storage.js?v=53"></script><script src="./theme.js?v=58"></script><script src="./green-core.js?v=39"></script>
 
 
 
@@ -424,7 +424,7 @@ body[data-screen="setup"] .top{justify-content:center;margin:0 0 2px}
 #game .game-end-actions gds-button::part(_button){gap:6px}
 #setup .setup-disclosure::part(_button){gap:10px}
 @media(max-width:350px){#setup .addrow .bk-icon{width:16px;height:16px;flex-basis:16px}#game .game-end-actions gds-button::part(_button){gap:4px;padding-inline:5px}}
-</style><link rel="stylesheet" href="shell.css?v=52"><link rel="stylesheet" href="icons.css?v=58"><link rel="stylesheet" href="design.css?v=60"><script src="rules.js?v=46"></script><script src="feedback.js?v=50"></script></head>
+</style><link rel="stylesheet" href="shell.css?v=52"><link rel="stylesheet" href="icons.css?v=58"><link rel="stylesheet" href="design.css?v=61"><script src="rules.js?v=46"></script><script src="feedback.js?v=50"></script></head>
 <body data-screen="home"><gds-theme id="appTheme" design-version="2023" color-scheme="light"><main class="app bk-shell">
 <header class="top bk-header"><button id="navBack" class="nav-icon hidden-screen" type="button" aria-label="Tillbaka till startsidan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><div class="brand bk-title" id="staticBrand">Beskriv kändisen</div><button id="themeToggle" class="nav-icon theme-toggle" type="button" aria-label="Byt tema"><svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13.4A9 9 0 0 1 10.6 3.1a9 9 0 1 0 10.3 10.3Z"/></svg><svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5M4.9 19.1l1.5-1.5M17.6 6.4l1.5-1.5"/></svg></button></header>
 <div id="appNotice" class="bk-feedback-anchor" aria-hidden="true"></div><div id="formStatus" class="sr-only" role="status" aria-atomic="true"></div>
@@ -774,7 +774,11 @@ function pauseClock(){if(!running)return;stopClock();paused=true;updateTimer();u
 function updateControls(){$('wordCard').classList.toggle('thief-active',showingThief);const variant=showingThief?'brand-02':'neutral-02-2';if($('wordCard').getAttribute('variant')!==variant)$('wordCard').setAttribute('variant',variant);$('word').classList.toggle('hidden-screen',showingThief);$('thiefCard').classList.toggle('hidden-screen',!showingThief);$('nextWord').disabled=!running||turnEnded;$('thiefCount').classList.toggle('hidden-screen',!pendingThieves);setText($('thiefCount'),pendingThieves+' '+(pendingThieves===1?'tjuvbricka':'tjuvbrickor'));const active=running&&!turnEnded&&!!current;$('passBtn').disabled=!active||passes===0;const ready=readyForStart();$('startCard').classList.toggle('hidden-screen',!ready);$('startCard').disabled=!ready;setText($('startCardLabel'),seconds===0?'Starta omgången':'Starta tiden');$('wordCard').classList.toggle('hidden-screen',ready);const resume=!running&&!ready&&!turnEnded;$('startTimer').classList.toggle('hidden-screen',!resume);$('startTimer').disabled=!resume;if(!ready&&!current&&!showingThief&&!running)setText($('word'),turnEnded?'Omgången avslutad':'Inga fler tillgängliga kändisar');$('pauseTimer').classList.toggle('hidden-screen',resume);$('pauseTimer').disabled=!running||turnEnded;for(const b of $('guessers').querySelectorAll('gds-button'))b.disabled=!active}
 function syncGuesserScores(){if(gameMode==='team')setText($('guessHeading'),'Lagets poäng: '+(scores[players[turn]]||0)+' p');for(const el of $('guessers').querySelectorAll('[data-score-index]'))setText(el,scores[players[Number(el.dataset.scoreIndex)]]+' p')}
 
+let scoreViewSignature=null;
 function renderScores(){
+ const signature=JSON.stringify([players,players[turn],players.map((p,i)=>[scores[p],savedThieves[i]||0])]);
+ if(signature===scoreViewSignature)return;
+ scoreViewSignature=signature;
  const root=$('scoreboard'),sorted=[...players].sort((a,b)=>scores[b]-scores[a]),old=new Map([...root.children].map(el=>[el.dataset.player,el])),keep=new Set(sorted);
  for(const [name,row] of old)if(!keep.has(name))row.remove();
  for(let i=0;i<sorted.length;i++){
@@ -825,7 +829,7 @@ $('clearPlayers').onclick=()=>confirmClearList(true);
 $('clearCustomCelebrities').onclick=()=>confirmClearList(false);
 
 const SAVE_KEY='bk_game_v8',CLOCK_SAVE_KEY='bk_game_clock_v8';
-let clockSaveId=null,lastClockCheckpoint=0,saveQueued=false,saveSequence=0;
+let clockSaveId=null,lastClockCheckpoint=0,saveQueued=false,saveSequence=0,saveTimer=null;
 const saveSession=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
 let wakeLock=null, wakePending=false, gameActive=false, finalizing=false, trialMode=false;
 const originalStartGame=startGame, originalStartTurn=startTurn, originalUpdateControls=updateControls, originalFinishGame=finishGame;
@@ -835,7 +839,8 @@ function setTrialView(active){
 }
 function hasSaved(){try{return !!localStorage.getItem(SAVE_KEY)}catch(e){return false}}
 function saveGame(){if(!gameActive||trialMode)return;try{const id=saveSession+':'+(++saveSequence);localStorage.setItem(SAVE_KEY,JSON.stringify({clockSaveId:id,players,scores,turn,round,roundMax:roundMax===Infinity?-1:roundMax,seconds,left,passMax:passMax===Infinity?-1:passMax,passes:passes===Infinity?-1:passes,thieves,difficulty,deck,current,used,cards,history,drawn:[...drawnThisGame],passed:[...passedThisGame],passedBy:[...passedBy],remainingMs:seconds===0?0:running?Math.max(0,deadline-performance.now()):remainingMs,turnCount,turnEnded,pendingThieves,showingThief,running,paused,turnStarted,finalizing,gameMode,activeTeams,teamOffsets,individualRoster,setupMode,teamMethod,teamsDraft,randomRoster,teamCount:$("teamCount").value,turnPhase,turnStartScores,heldDraw,lastActionIndex,expiredTurn,savedThieves,finalTheftCursor}));clockSaveId=id;lastClockCheckpoint=performance.now()}catch(e){clockSaveId=null}}
-function queueSaveGame(){if(!gameActive||trialMode||saveQueued)return;saveQueued=true;queueMicrotask(()=>{saveQueued=false;saveGame()})}
+function flushSaveGame(){clearTimeout(saveTimer);saveTimer=null;saveQueued=false;saveGame()}
+function queueSaveGame(){if(!gameActive||trialMode||saveQueued)return;saveQueued=true;saveTimer=setTimeout(flushSaveGame,32)}
 function saveClockCheckpoint(){
  if(!gameActive||trialMode||!running||seconds===0||!clockSaveId||saveQueued)return;
  const now=performance.now();if(now-lastClockCheckpoint<500)return;
@@ -852,7 +857,7 @@ const undoRow=document.createElement('div');undoRow.className='undo-row';undoRow
 finishGame=function(){originalFinishGame();announce((lastTheftAnnouncement?lastTheftAnnouncement+' ':'')+'Spelet är avslutat. Slutresultat visas.','resultStatus');lastTheftAnnouncement='';gameActive=false;finalizing=false;try{localStorage.removeItem(SAVE_KEY);localStorage.removeItem(CLOCK_SAVE_KEY)}catch(e){}clockSaveId=null;$('resumeSaved').classList.add('hidden-screen');syncWake();const metrics=[['Flest rätta gissningar','score','winner'],['Bästa förklararen','score','explainer'],['Passade mest','pass','explainer'],['Flest tjuvbrickor','thiefDraw','player'],['Förlorat flest poäng till tjuvar','thief','from']];const totals=metrics.map(()=>new Map());for(const h of history){for(let i=0;i<metrics.length;i++){const [,type,key]=metrics[i];if(h.type===type){const name=h[key],map=totals[i];map.set(name,(map.get(name)||0)+1)}}}$('finalStats').innerHTML='<h2 class="section-title bk-icon-heading"><span class="bk-icon" data-icon="chart" aria-hidden="true"></span>Spelstatistik</h2>'+metrics.map(([label],i)=>{let counts=players.map(p=>[p,totals[i].get(p)||0]);let max=Math.max(...counts.map(x=>x[1]));return `<div class="scoreline bk-icon-row" data-icon="${['target','star','pass','money','wallet'][i]}"><span>${label}<br><span class="mini">${max?counts.filter(x=>x[1]===max).map(x=>esc(x[0])).join(', '):'Ingen'}</span></span><b>${max}</b></div>`}).join('')};
 $('startGame').onclick=startGame;$('endGame').onclick=confirmEnd;$('resumeSaved').onclick=resumeGame;$('roundLimit').onchange=()=>{$('customRoundField').classList.toggle('hidden-screen',$('roundLimit').value!=='custom');setFieldError('customRounds');updateSettingsSummary()};$('passes').onchange=()=>{$('customPassField').classList.toggle('hidden-screen',$('passes').value!=='custom');setFieldError('customPasses');updateSettingsSummary()};
 try{$('resumeSaved').classList.toggle('hidden-screen',!localStorage.getItem(SAVE_KEY))}catch(e){}
-document.addEventListener('visibilitychange',()=>{saveGame();syncWake()});window.addEventListener('pagehide',saveGame);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSaveGame();syncWake()});window.addEventListener('pagehide',flushSaveGame);
 /* v17: explicit turn phases, team setup and reversible card actions. */
 let setupMode='individual',gameMode='individual',teamMethod='manual',teamsDraft=[{name:'Lag 1',members:[]},{name:'Lag 2',members:[]}],randomRoster=[],individualRoster=[],activeTeams=[],teamOffsets=[],turnPhase='play',turnStartScores={},heldDraw=null,lastActionIndex=-1,expiredTurn=false,savedThieves=[],finalTheftCursor=null;
 const cloneTeams=arr=>arr.map(t=>({name:String(t.name),members:Array.isArray(t.members)?t.members.map(String):[]}));
@@ -860,10 +865,10 @@ const keyName=s=>String(s||'').trim().normalize('NFKD').replace(/\p{M}/gu,'').to
 const aliases=[['Dwayne Johnson','The Rock','Dwayne The Rock Johnson'],['Dave Bautista (Batista)','Dave Bautista','Batista'],['Notch (Markus Persson)','Notch','Markus Persson'],['Joe Keery (Djo)','Joe Keery','Djo'],['Kanye West','Ye'],['PewDiePie','Felix Kjellberg'],['MrBeast','Jimmy Donaldson'],['IShowSpeed','Darren Watkins Jr.'],['Armand Duplantis','Mondo Duplantis'],['Svennis','Sven-Göran Eriksson'],['Darth Vader','Anakin Skywalker'],['Jokern (Batman)','Jokern','The Joker'],['Vaiana','Moana'],['Peppa Pig','Greta Gris'],['Frodo','Frodo Bagger','Frodo Baggins'],['Dobby','Dobby (Harry Potter)'],['Hulken','Hulk','Bruce Banner'],['Spider-Man','Spiderman','Peter Parker'],['Iron Man','Tony Stark'],['Batman','Bruce Wayne'],['Superman','Clark Kent'],['Thor (Marvel)','Thor'],['Captain America','Steve Rogers'],['Deadpool','Wade Wilson'],['Scarlet Witch','Wanda Maximoff'],['Winter Soldier','Bucky Barnes'],['Mando (The Mandalorian)','Din Djarin'],['Grogu','Baby Yoda'],['Tandlöse','Toothless'],['Dumbledore','Albus Dumbledore'],['Snape','Severus Snape'],['Hagrid','Rubeus Hagrid'],['Sabrina Carpenter','Sabrina Annlynn Carpenter'],['The Weeknd','Abel Tesfaye'],['Lady Gaga','Stefani Germanotta'],['Snoop Dogg','Calvin Broadus'],['Eminem','Marshall Mathers'],['Avicii','Tim Bergling'],['Victor Lindelöf','Victor Nilsson Lindelöf'],['Kate Middleton','Catherine, prinsessan av Wales'],['Kung Charles III','King Charles III'],['Lotta på Bråkmakargatan','Lotta på Bråkmakaregatan']];
 const aliasMap=new Map();for(const group of aliases)for(const n of group)aliasMap.set(keyName(n),keyName(group[0]));
 const keyCache=new Map();function cardKey(n){if(!keyCache.has(n)){const k=keyName(n);keyCache.set(n,aliasMap.get(k)||k)}return keyCache.get(n)}
-function identitySet(items){return new Set([...items].map(cardKey))}
+function identitySet(items){const keys=new Set();for(const item of items)keys.add(cardKey(item));return keys}
 function takenKeys(){const keys=identitySet(drawnThisGame);for(const h of history)if((h.type==='score'||h.type==='miss')&&h.word)keys.add(cardKey(h.word));return keys}
 function cleanDeck(excluded=takenKeys(),eligibleTurn=null){const seen=new Set(),eligible=[];const currentKey=current?cardKey(current):null,heldKey=heldDraw?.word?cardKey(heldDraw.word):null;deck=deck.filter(n=>{if(typeof n!=='string')return false;const k=cardKey(n);if(!k||excluded.has(k)||seen.has(k)||k===currentKey||k===heldKey)return false;seen.add(k);if(eligibleTurn!==null&&!(passedBy.get(k)||[]).includes(eligibleTurn))eligible.push(n);return true});return eligible}
-function removeDeckIdentity(n){const k=cardKey(n);deck=deck.filter(w=>cardKey(w)!==k)}
+function removeDeckIdentity(n){const k=cardKey(n);let write=0;for(let i=0;i<deck.length;i++){const w=deck[i];if(cardKey(w)!==k)deck[write++]=w}deck.length=write}
 function retireWord(n){if(!n)return;drawnThisGame.add(n);removeDeckIdentity(n);for(const p of passedThisGame)if(cardKey(p)===cardKey(n))passedThisGame.delete(p);passedBy.delete(cardKey(n))}
 function normalizePassed(raw){const result=new Map();for(const [n,v] of raw||[]){const k=cardKey(n);const values=Array.isArray(v)?v:[v];result.set(k,[...new Set([...(result.get(k)||[]),...values.filter(Number.isInteger)])])}return result}
 function setModeButton(id,on){const b=$(id),rank=on?'primary':'outlined',pressed=String(on);if(b.getAttribute('rank')!==rank)b.setAttribute('rank',rank);if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed)}
@@ -910,9 +915,9 @@ function renderTeamSetup(){
   function refreshHeader(){
    const label=t.name||'Lag '+(i+1),count=t.members.length;
    setText(title,label);setText(preview,count?count+' spelare · '+t.members.join(', '):'Inga spelarnamn');
-   toggle.setAttribute('aria-label',label+', '+count+' spelare, '+(openTeam===t?'stäng':'redigera'));
+   const aria=label+', '+count+' spelare, '+(openTeam===t?'stäng':'redigera');if(toggle.getAttribute('aria-label')!==aria)toggle.setAttribute('aria-label',aria);
   }
-  function updateOpen(){const expanded=openTeam===t;toggle.setAttribute('aria-expanded',String(expanded));edit.classList.toggle('hidden-screen',!expanded);refreshHeader()}
+  function updateOpen(){const expanded=openTeam===t;if(toggle.getAttribute('aria-expanded')!==String(expanded))toggle.setAttribute('aria-expanded',String(expanded));edit.classList.toggle('hidden-screen',!expanded);refreshHeader()}
   panels.push(updateOpen);updateOpen();
   toggle.onclick=()=>{openTeam=openTeam===t?null:t;panels.forEach(update=>update())};
   name.charCounterCallback=()=>[name.maxlength-(name.value||'').length,false];name.value=t.name;name.setAttribute('aria-label','Lagnamn '+(i+1));
@@ -943,7 +948,7 @@ $('clearRandomNames').onclick=()=>clearTeamRoster(true);$('clearTeamNames').oncl
 function changeTeamMethod(method){if(method===teamMethod)return;clearNotice();teamMethod=method;openTeam=null;teamError();inlineFeedback('randomFeedback');if(method==='random'){randomRoster=[...new Map([...randomRoster,...teamsDraft.flatMap(t=>t.members),...players].map(n=>[keyName(n),n])).values()];teamsDraft=[]}else{if(teamsDraft.length<2)teamsDraft=[{name:'Lag 1',members:[]},{name:'Lag 2',members:[]}]}renderTeamSetup()}
 function addRandom(){const n=capitalizeName($('randomName').value);if(!n||randomRoster.some(p=>keyName(p)===keyName(n))){setFieldError('randomName',n?'Namnet finns redan.':'Ange ett spelarnamn.');focusControl('randomName');return}setFieldError('randomName');randomRoster.push(n);$('randomName').value='';inlineFeedback('randomFeedback');teamError();invalidateRandom();setupFeedback(n+' har lagts till.','randomFeedback')}
 function shuffleDraft(){const count=Number($('teamCount').value);if(!Number.isSafeInteger(count)||count<2||count*2>randomRoster.length){teamError('Ange minst två lag med minst två spelare per lag.');return}const prior=teamsDraft;teamsDraft=Array.from({length:count},(_,i)=>({name:prior[i]?.name||'Lag '+(i+1),members:[]}));shuffle(randomRoster.slice()).forEach((n,i)=>teamsDraft[i%count].members.push(n));teamError();renderTeamSetup();setupFeedback('Lagen har slumpats.','randomControls',true)}
-$('modeIndividual').onclick=()=>selectMode('individual');$('modeTeam').onclick=()=>selectMode('team');$('manualTeams').onclick=()=>changeTeamMethod('manual');$('randomTeams').onclick=()=>changeTeamMethod('random');$('addRandomName').onclick=addRandom;$('randomName').addEventListener('input',()=>{setFieldError('randomName');inlineFeedback('randomFeedback')});$('randomName').addEventListener('keydown',e=>{if(e.key==='Enter')addRandom()});$('shuffleTeams').onclick=shuffleDraft;$('teamCount').addEventListener('input',()=>{if(teamsDraft.length&&Number($('teamCount').value)!==teamsDraft.length){teamsDraft=[];renderTeamSetup()}});$('addTeam').onclick=()=>{let i=teamsDraft.length+1;while(teamsDraft.some(t=>t.name==='Lag '+i))i++;teamsDraft.push({name:'Lag '+i,members:[]});openTeam=teamsDraft[teamsDraft.length-1];renderTeamSetup();focusControl($('teamCards').lastElementChild.querySelector('.team-name'))};
+$('modeIndividual').onclick=()=>{if(setupMode!=='individual')selectMode('individual')};$('modeTeam').onclick=()=>{if(setupMode!=='team')selectMode('team')};$('manualTeams').onclick=()=>changeTeamMethod('manual');$('randomTeams').onclick=()=>changeTeamMethod('random');$('addRandomName').onclick=addRandom;$('randomName').addEventListener('input',()=>{setFieldError('randomName');inlineFeedback('randomFeedback')});$('randomName').addEventListener('keydown',e=>{if(e.key==='Enter')addRandom()});$('shuffleTeams').onclick=shuffleDraft;$('teamCount').addEventListener('input',()=>{if(teamsDraft.length&&Number($('teamCount').value)!==teamsDraft.length){teamsDraft=[];renderTeamSetup()}});$('addTeam').onclick=()=>{let i=teamsDraft.length+1;while(teamsDraft.some(t=>t.name==='Lag '+i))i++;teamsDraft.push({name:'Lag '+i,members:[]});openTeam=teamsDraft[teamsDraft.length-1];renderTeamSetup();focusControl($('teamCards').lastElementChild.querySelector('.team-name'))};
 function restoreTeamSetup(a){setupMode=a.mode||a.setupMode||'individual';teamMethod=a.teamMethod==='random'?'random':'manual';if(Array.isArray(a.teamsDraft))teamsDraft=cloneTeams(a.teamsDraft);if(Array.isArray(a.randomRoster))randomRoster=a.randomRoster.slice();if(a.teamCount!=null)$('teamCount').value=String(a.teamCount);if(Array.isArray(a.individualRoster))individualRoster=a.individualRoster.slice();selectMode(setupMode)}
 function resetAllSetup(){
  if(gameActive||$('setup').classList.contains('hidden-screen')||$('modalRoot').children.length)return;
@@ -982,7 +987,7 @@ function nextCard(resume=false,prefix=''){
  if(heldDraw){const h=heldDraw;heldDraw=null;if(h.thief){showingThief=true;refreshCard();announce(prefix+' Tjuvbricka!');focusControl('nextWord');return true}if(h.word&&!taken.has(cardKey(h.word))){current=h.word;removeDeckIdentity(current);refreshCard();announce(prefix+' '+current);return true}}
  const eligible=cleanDeck(taken,turn);if(!eligible.length){setText($('word'),'Inga fler tillgängliga kändisar');updateControls();announce(prefix+' Inga fler tillgängliga kändisar.');focusControl('finishTurn');return false}
  if(maybeThief()){showingThief=true;pendingThieves++;history.push({type:'thiefDraw',player:players[turn],turnCount,explainerMember:gameMode==='team'?activeExplainer():null});cards++;refreshCard();announce(prefix+' Tjuvbricka! Du får stjäla en poäng efter omgången.');focusControl('nextWord');return true}
- current=eligible[Math.floor(secureRandom()*eligible.length)];removeDeckIdentity(current);refreshCard();announce((prefix?prefix+' ':'')+current);return true;
+ current=eligible[Math.floor(secureRandom()*eligible.length)];deck.splice(deck.indexOf(current),1);refreshCard();announce((prefix?prefix+' ':'')+current);return true;
 };
 function discardCurrent(){if(current){retireWord(current);current=null}};
 function goodWinner(p){return players.includes(p)&&(gameMode==='team'?p===players[turn]:p!==players[turn])}
@@ -1058,10 +1063,11 @@ selectMode('individual');
 
 function setSetupDisclosure(buttonId,panelId,open){
  const button=$(buttonId),panel=$(panelId);
- panel.classList.toggle('hidden-screen',!open);button.setAttribute('aria-expanded',String(open));
+ panel.classList.toggle('hidden-screen',!open);if(button.getAttribute('aria-expanded')!==String(open))button.setAttribute('aria-expanded',String(open));
 }
+const settingsNumberFormat=new Intl.NumberFormat('sv-SE',{maximumFractionDigits:2});
 function updateSettingsSummary(){
- const number=n=>Number(n).toLocaleString('sv-SE',{maximumFractionDigits:2});
+ const number=n=>settingsNumberFormat.format(Number(n));
  const val=(id,fallback)=>$(id).value??fallback;
  const dur=val('duration','120'),r=val('roundLimit','5'),p=val('passes','infinite');
  const t=dur==='custom'?Number(val('customMinutes','')):Number(dur)/60;
@@ -1107,7 +1113,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const updateFieldIds=['playerName','customCelebrity','duration','customMinutes','roundLimit','customRounds','passes','customPasses','difficulty','thieves'];
   const installedVersion=document.querySelector('meta[name="bk-version"]').content;
   let pendingVersion=null,checkingUpdate=false,reloading=false,registration=null,setupReady=false,lastUpdateCheck=0;
-  let pointerActive=false,lastInteraction=0,updateTimer=null;
+  let pointerActive=false,lastInteraction=0,updateTimer=null,checkTimer=null;
   function deferUpdate(){
     clearTimeout(updateTimer);
     updateTimer=setTimeout(applyAvailableUpdate,650);
@@ -1129,6 +1135,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     }catch(_){return} // Never reload if the unsaved setup cannot be preserved.
     reloading=true;location.reload();
   }
+  function scheduleUpdateCheck(){
+    if(gameActive||checkingUpdate||checkTimer!==null||Date.now()-lastUpdateCheck<30000)return;
+    checkTimer=setTimeout(()=>{checkTimer=null;if(pointerActive||performance.now()-lastInteraction<600){scheduleUpdateCheck();return}checkForUpdate()},800);
+  }
   async function checkForUpdate(){
     if(gameActive||checkingUpdate||document.visibilityState!=='visible'||!navigator.onLine||Date.now()-lastUpdateCheck<30000)return;
     checkingUpdate=true;lastUpdateCheck=Date.now();
@@ -1144,13 +1154,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   }
   window.addEventListener('load',async()=>{
     try{registration=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'})}catch(_){}
-    checkForUpdate();
+    scheduleUpdateCheck();
   });
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkForUpdate()});
-  window.addEventListener('pageshow',checkForUpdate);
-  window.addEventListener('online',checkForUpdate);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleUpdateCheck()});
+  window.addEventListener('pageshow',scheduleUpdateCheck);
+  window.addEventListener('online',scheduleUpdateCheck);
   document.addEventListener('focusout',deferUpdate);
-  new MutationObserver(()=>{applyAvailableUpdate();if(['home','setup'].includes(document.body.dataset.screen))checkForUpdate()}).observe(document.body,{attributes:true,attributeFilter:['data-screen']});
+  new MutationObserver(()=>{applyAvailableUpdate();if(['home','setup'].includes(document.body.dataset.screen))scheduleUpdateCheck()}).observe(document.body,{attributes:true,attributeFilter:['data-screen']});
   window.restoreUpdateSetup=function(){
     try{
       const data=JSON.parse(sessionStorage.getItem(updateSetupKey)||'null');

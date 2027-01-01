@@ -268,10 +268,12 @@ gds-progress#timerBar{--gds-sys-color-l3-positive-01:var(--bk-accent)}
 #setup #toggleSettings::part(_button):focus-visible,#onlineSettings summary:focus-visible{outline-offset:-4px}
 
 /* Disclosure rows are not pill buttons: immediate, flat feedback without a ripple. */
-gds-button[aria-expanded]::part(_ripple){display:none}
-gds-button[aria-expanded]::part(_button){
+gds-button::part(_ripple){display:none}
+gds-button::part(_button){
   transition:none; -webkit-tap-highlight-color:transparent;
 }
+gds-button:not([disabled])::part(_button):active{opacity:.82}
+gds-button[aria-expanded]:not([disabled])::part(_button):active{opacity:1}
 gds-button[aria-expanded]:not([disabled])::part(_button):active{
   background-color:var(--bk-field);
 }
@@ -281,3 +283,17 @@ gds-button[aria-expanded]:not([disabled])::part(_button):active{
   transition:none;
 }
 #onlineSettings summary:active{background-color:var(--bk-field)}
+
+/* Static surfaces keep the glass appearance without live background compositing. */
+body .bk-header .nav-icon{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bk-surface);
+}
+@media (pointer:coarse){
+  #confirmDialog,#qrDialog,#rulesDialog{
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--bk-surface);
+  }
+}
+gds-progress{--_t-duration:0ms}
+button:not(:disabled),summary{ -webkit-tap-highlight-color:transparent; }
+
+gds-details::part(summary){transition:none;-webkit-tap-highlight-color:transparent}
